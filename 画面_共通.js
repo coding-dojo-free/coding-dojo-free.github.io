@@ -176,6 +176,37 @@
     ]);
   }
 
+  function updateSection() {
+    if (!window.APP_VERSION || !window.UpdateNotice) return null;
+    var result = h("div", { id: "update-check-result" });
+    return h("div", {}, [
+      h("h3", { text: "アプリの更新" }),
+      h("p", { text: "いまの版:" + window.UpdateNotice.format(window.APP_VERSION) }),
+      button("新しい版を確かめる", "small", function () {
+        result.textContent = "";
+        window.UpdateNotice.checkManual(function (answer) { paintUpdateResult(result, answer); });
+      }),
+      result
+    ]);
+  }
+
+  function paintUpdateResult(node, answer) {
+    node.replaceChildren();
+    if (!answer || answer.kind === "offline") {
+      node.textContent = "確かめられませんでした。ネットにつながっているか確かめてください";
+      return;
+    }
+    if (answer.kind === "latest") {
+      node.textContent = "最新です";
+      return;
+    }
+    if (answer.kind === "login") {
+      node.append(document.createTextNode("ログインが切れています。"), button("開き直す", "small", function () { location.reload(); }), document.createTextNode("を押して、メールの PIN を入れ直してください"));
+      return;
+    }
+    node.append(document.createTextNode("新しい版があります"), button("更新する", "small", function () { window.UpdateNotice.apply(answer.version); }));
+  }
+
   function pausePanel() {
     var s = state();
     var settings = s.save.settings;
@@ -215,6 +246,7 @@
       button("進捗を読み込む", "small", function () { document.getElementById("import-file").click(); }),
       button("進捗をすべて消す", "small danger", app.resetSave),
       h("input", { id: "import-file", type: "file", accept: "application/json,.json", style: { display: "none" }, onChange: app.onImportFile }),
+      updateSection(),
       h("h3", { text: "問題の読み込み" }),
       h("p", { text: app.loadStatusText() }),
       skipped.length ? h("ul", { className: "skip-list" }, skipped.map(function (item) {

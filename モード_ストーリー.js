@@ -1035,7 +1035,8 @@
       var box = document.querySelector("[data-scroll='lesson']");
       if (box) {
         var showMore = function () {
-          box.classList.toggle("more", box.scrollTop + box.clientHeight < box.scrollHeight - 8);
+          if (box.scrollTop + box.clientHeight < box.scrollHeight - 8) box.setAttribute("data-more", "1");
+          else box.removeAttribute("data-more");
         };
         showMore();
         box.addEventListener("scroll", showMore);

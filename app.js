@@ -1353,7 +1353,10 @@
     window.StudyUI.paintShell(screen);
     // key が同じ間は、画面を作り直さない(対戦は変わった部分だけを自分で書き換える)
     var key = view.key ? screen + ":" + view.key() : "";
-    if (key && key === mounted && app.firstChild) return;
+    if (key && key === mounted && app.firstChild) {
+      if (window.UpdateNotice) window.UpdateNotice.sync();
+      return;
+    }
     var scrolls = {};
     app.querySelectorAll("[data-scroll]").forEach(function (node) { scrolls[node.getAttribute("data-scroll")] = node.scrollTop; });
     mounted = key;
@@ -1363,6 +1366,7 @@
       if (top) node.scrollTop = top;
     });
     if (view.after) view.after();
+    if (window.UpdateNotice) window.UpdateNotice.sync();
   }
 
   function questionById(id) {
