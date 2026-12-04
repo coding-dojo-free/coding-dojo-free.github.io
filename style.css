@@ -623,6 +623,7 @@ br.phone-only { display: none; }
 .title-bar { height: calc(var(--u) * 8); margin-top: calc(var(--u) * 6); border-radius: 99px; background: #E9E1CF; overflow: hidden; }
 .title-bar i { display: block; height: 100%; width: 0; background: var(--cpu); transition: width .2s; }
 .title-next { position: absolute; left: 50%; top: calc(var(--u) * 668); translate: -50% 0; min-height: calc(var(--u) * 8); z-index: 3; }
+.title-foot { display: contents; }
 .title-corner { position: absolute; bottom: calc(var(--u) * 18); z-index: 3; font: 900 calc(var(--u) * 20) / 1.3 var(--jp); }
 .title-left { left: calc(var(--u) * 26); display: flex; gap: calc(var(--u) * 10); }
 .title-right { right: calc(var(--u) * 26); }
@@ -665,6 +666,18 @@ br.phone-only { display: none; }
   .title-dojo { width: min(68vw, 300px); }
   .title-start { width: min(84vw, 380px); min-width: 0; min-height: 56px; top: auto; }
   .title-start:active { translate: 0 4px; }
+  .title-foot {
+    position: absolute; left: 10px; right: 10px; bottom: 28px; z-index: 3;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .title-foot .title-corner { position: static; left: auto; right: auto; bottom: auto; }
+  .title-foot .title-left { min-width: 0; flex: 1 1 auto; }
+  .title-foot .title-right { flex: none; }
+  .title-foot .title-chip {
+    display: inline-flex; align-items: center; white-space: nowrap;
+    min-height: 44px; font-size: 16px; padding: 4px 12px;
+  }
+  .title-foot .title-sound { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
   .title-corner { bottom: 28px; }
   .title-count { bottom: 4px; }
   .title-next { position: relative; top: auto; min-height: 8px; }
@@ -675,6 +688,7 @@ br.phone-only { display: none; }
   .title-big { font-size: 40px; -webkit-text-stroke-width: 5px; }
   .title-moon { width: 150px; height: 150px; }
   .title-dojo { width: 132px; }
+  .title-foot { bottom: 18px; }
   .title-corner { bottom: 18px; }
   .title-start { min-height: 56px; padding: 6px 18px; }
   .title-start b { font-size: 28px; }

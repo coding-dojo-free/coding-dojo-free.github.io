@@ -77,6 +77,30 @@
     return due ? "復習 " + due + "件" : "今日の復習はなし";
   }
 
+  function fitTitleFoot() {
+    var foot = document.querySelector(".title-foot");
+    var due = document.getElementById("title-due");
+    if (!foot || !due) return;
+    var full = dueText();
+    due.textContent = full;
+    var chips = foot.querySelectorAll(".title-chip");
+    Array.prototype.forEach.call(chips, function (chip) {
+      chip.style.paddingLeft = "";
+      chip.style.paddingRight = "";
+      chip.style.fontSize = "";
+    });
+    if (getComputedStyle(foot).display === "contents") return;
+    var overflows = function () { return foot.scrollWidth > foot.clientWidth + 1; };
+    if (!overflows()) return;
+    Array.prototype.forEach.call(chips, function (chip) {
+      chip.style.paddingLeft = "8px";
+      chip.style.paddingRight = "8px";
+    });
+    if (!overflows()) return;
+    Array.prototype.forEach.call(chips, function (chip) { chip.style.fontSize = "14px"; });
+    if (overflows() && full === "今日の復習はなし") due.textContent = "復習なし";
+  }
+
   function countText() {
     if (!state().title || !state().title.ready) return "";
     var bank = window.QUESTION_BANK;
@@ -147,11 +171,13 @@
       h("div", { className: "title-dojo", "aria-hidden": "true" }, [dojo()]),
       button,
       h("div", { className: "title-next", id: "title-next" }),
-      h("div", { className: "title-corner title-left" }, [
-        h("span", { className: "title-chip", id: "title-rank", text: app.rankName() }),
-        due
+      h("div", { className: "title-foot" }, [
+        h("div", { className: "title-corner title-left" }, [
+          h("span", { className: "title-chip", id: "title-rank", text: app.rankName() }),
+          due
+        ]),
+        h("div", { className: "title-corner title-right" }, [soundButton])
       ]),
-      h("div", { className: "title-corner title-right" }, [soundButton]),
       h("div", { className: "title-count", id: "title-count", text: countText() }),
       h("div", { className: "title-veil", "aria-hidden": "true" })
     ]);
@@ -163,6 +189,13 @@
     if (bar) bar.style.width = percent + "%";
     return section;
   }
+
+  viewTitle.after = function () {
+    fitTitleFoot();
+  };
+  window.addEventListener("resize", function () {
+    if (document.querySelector(".view.title .title-foot")) fitTitleFoot();
+  });
 
   viewTitle.key = function () { return "title"; };
   viewTitle.onKey = function (event) {
@@ -198,6 +231,7 @@
         due.classList.toggle("title-due", due.textContent.indexOf("なし") === -1 && due.textContent.indexOf("件") !== -1);
       }
       if (count) count.textContent = countText();
+      fitTitleFoot();
       if (button) button.focus();
     }
   };
