@@ -106,7 +106,7 @@
       Object.keys(save.progress || {}).length ? null : h("p", { className: "first-banner", id: "first-banner", text: "まずはストーリーの入門の門から" }),
       h("div", { className: "modes" }, [
         story,
-        extraButton("mode-dict", "辞書", "言葉を調べます", "--block-5", function () { app.openDictionary(); })
+        extraButton("mode-dict", "辞書", "言葉を調べる", "--block-5", function () { app.openDictionary(); })
       ].concat(MODES.map(modeButton))),
       h("div", { className: "foot" }, [
         save.settings.showStreak ? h("div", { className: "badge goal" }, [document.createTextNode("連続 " + (alive ? streak.count : 0) + " 日")]) : null,
