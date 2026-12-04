@@ -673,11 +673,12 @@
     var questions = (lesson.questionIds || []).map(app.questionById).filter(Boolean);
     var body = [
       h("p", { className: "scroll-kicker", text: "巻物　" + dojo.name + "　" + (index + 1) + " / " + list.length }),
-      h("h2", { text: lesson.title || "" }),
-      textWithTerms("", lesson.body, lesson.terms),
-      h("h3", { className: "scroll-h", text: "たとえるなら" }),
-      textWithTerms("", lesson.analogy, lesson.terms)
+      h("h2", { text: lesson.title || "" })
     ];
+    if (lesson.point) body.push(h("p", { className: "scroll-point", text: lesson.point }));
+    body.push(textWithTerms("", lesson.body, lesson.terms));
+    body.push(h("h3", { className: "scroll-h", text: "たとえるなら" }));
+    body.push(textWithTerms("", lesson.analogy, lesson.terms));
     if (lesson.example) {
       body.push(h("h3", { className: "scroll-h", text: "例" }));
       body.push(app.codeBlock(lesson.example));
@@ -686,6 +687,10 @@
     (lesson.mistakes || []).forEach(function (line) {
       body.push(textWithTerms("scroll-miss", "・" + line, lesson.terms));
     });
+    if (lesson.point) {
+      body.push(h("h3", { className: "scroll-h", text: "ここだけ覚えよう" }));
+      body.push(h("p", { className: "scroll-point", text: lesson.point }));
+    }
     body.push(h("h3", { className: "scroll-h", text: "この節の言葉" }));
     body.push(h("div", { className: "lesson-terms" }, (lesson.terms || []).map(function (name) {
       return h("button", {

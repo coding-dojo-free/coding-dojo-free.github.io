@@ -251,6 +251,7 @@ button.more { align-self: flex-start; min-height: 44px; border: 0; background: n
 .story-scroll h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.35; }
 .scroll-kicker { font-weight: 900; }
 .scroll-h { margin: 14px 0 4px; font-size: 16px; }
+.scroll-point { margin: 0 0 12px; padding: 8px 12px; border: 3px solid var(--line); border-radius: 12px; background: var(--accent-y); font-weight: 900; line-height: 1.45; }
 .scroll-miss { margin: 4px 0; }
 .lesson-terms { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .mode-btn.glow { outline: 4px solid var(--white); outline-offset: 2px; }
