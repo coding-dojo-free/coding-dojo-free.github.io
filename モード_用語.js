@@ -260,11 +260,7 @@
     return [
       term ? entry(term) : h("div", { className: "ui-panel entry" }, [h("h2", { text: "用語の図鑑" }), h("p", { text: "一覧から言葉を選ぶと、説明と、その言葉を使う問題が出ます。" })]),
       h("div", { className: "acts low" }, [
-        h("button", { type: "button", className: "ui-btn pink", id: "solve-all", onClick: function () { sound.play("tap"); startQuiz("用語の問題", termQuestions()); } }, [
-          document.createTextNode("用語の問題をまとめて解く"),
-          h("br", { className: "phone-only" }),
-          document.createTextNode("（" + termQuestions().length + "問）")
-        ]),
+        ui.button("用語の問題をまとめて解く（" + termQuestions().length + "問）", "pink", function () { startQuiz("用語の問題", termQuestions()); }, { id: "solve-all" }),
         ui.button("ホームへ", "sub small", app.goStart)
       ])
     ];
