@@ -4,6 +4,8 @@
 
   var WAIT = 10 * 60 * 1000;
   var ONCE_KEY = "codingStudyApp.updateOnce";
+  var WANT_KEY = "codingStudyApp.wantedVersion";
+  var SHELL_KEY = "codingStudyApp.shellVersion";
   var lastAt = 0;
   var pending = "";
   var dismissed = "";
@@ -118,6 +120,70 @@
     });
   }
 
+  function remember(version) {
+    try { localStorage.setItem(WANT_KEY, version); } catch (e) {}
+  }
+
+  function wanted() {
+    try { return localStorage.getItem(WANT_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function shellUrls() {
+    var path = location.pathname || "/";
+    var dir = path.endsWith("/") ? path : path.replace(/[^/]*$/, "");
+    if (!dir) dir = "/";
+    var urls = [dir, dir + "index.html"];
+    if (urls.indexOf(path) === -1) urls.push(path);
+    return urls;
+  }
+
+  function appHtml(text, finalUrl) {
+    if (/cloudflareaccess|cdn-cgi\/access/i.test(finalUrl || "")) return false;
+    if (/cloudflareaccess|cdn-cgi\/access/i.test((text || "").slice(0, 800))) return false;
+    return text.indexOf("APP_VERSION") !== -1 && text.indexOf(window.APP_VERSION) !== -1;
+  }
+
+  function refreshShell() {
+    var saved = false;
+    return Promise.all(shellUrls().map(function (url) {
+      return fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (response) {
+        return response.text().then(function (text) {
+          if (!response.ok || response.redirected || !appHtml(text, response.url)) return;
+          saved = true;
+          return fetch(url, { cache: "reload", credentials: "same-origin" });
+        });
+      }).catch(function () {});
+    })).then(function () { return saved; });
+  }
+
+  function armReceiver() {
+    if (!navigator.serviceWorker) return Promise.resolve();
+    return navigator.serviceWorker.register("更新の受付.js?v=" + encodeURIComponent(window.APP_VERSION)).then(function () {
+      return navigator.serviceWorker.ready;
+    }).catch(function () {});
+  }
+
+  function keepShell() {
+    var done = "";
+    try { done = localStorage.getItem(SHELL_KEY) || ""; } catch (e) { done = ""; }
+    var job = done === window.APP_VERSION ? Promise.resolve() : refreshShell().then(function (saved) {
+      if (saved) try { localStorage.setItem(SHELL_KEY, window.APP_VERSION); } catch (e) {}
+    });
+    return Promise.race([
+      job.then(armReceiver),
+      new Promise(function (resolve) { window.setTimeout(resolve, 4000); })
+    ]);
+  }
+
+  function jumpToWanted() {
+    var want = wanted();
+    if (!want || want === window.APP_VERSION || asked === want) return false;
+    if (sessionStorage.getItem(ONCE_KEY) === want) return false;
+    sessionStorage.setItem(ONCE_KEY, want);
+    location.replace(location.pathname + "?v=" + encodeURIComponent(want));
+    return true;
+  }
+
   function apply(version) {
     if (!version) return;
     try { window.StudyApp.userPersist(); } catch (e) {}
@@ -126,6 +192,7 @@
       sync();
       return;
     }
+    remember(version);
     sessionStorage.setItem(ONCE_KEY, version);
     location.replace(location.pathname + "?v=" + encodeURIComponent(version));
   }
@@ -141,15 +208,21 @@
 
   var asked = "";
   try { asked = new URLSearchParams(location.search).get("v") || ""; } catch (e) { asked = ""; }
-  if (asked) {
-    history.replaceState(null, "", location.pathname + location.hash);
-    if (asked === window.APP_VERSION) {
-      sessionStorage.removeItem(ONCE_KEY);
+  if (jumpToWanted()) return;
+  if (asked && asked === window.APP_VERSION) {
+    remember(asked);
+    sessionStorage.removeItem(ONCE_KEY);
+    keepShell().then(function () {
+      history.replaceState(null, "", location.pathname + location.hash);
       flashNew();
-    } else if (sessionStorage.getItem(ONCE_KEY) === asked) {
-      stuck = true;
-      sync();
-    }
+    });
+  } else if (asked && sessionStorage.getItem(ONCE_KEY) === asked) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    stuck = true;
+    sync();
+  } else {
+    if (asked) history.replaceState(null, "", location.pathname + location.hash);
+    keepShell();
   }
 
   document.addEventListener("visibilitychange", function () {
