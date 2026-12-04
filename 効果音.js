@@ -137,7 +137,7 @@
       try {
         if (name !== "tap") duck();
         SOUNDS[name](n);
-      } catch (error) { console.warn("効果音を鳴らせませんでした"); }
+      } catch (error) { console.warn("効果音を鳴らせなかった"); }
     },
     apply: function (on, volume) {
       settings.on = on;

@@ -44,7 +44,7 @@
     return h("section", { className: "view room" }, [
       h("div", { className: "ui-panel sheet" }, [
         h("h1", { text: "トレーニング" }),
-        h("p", { text: state().training.reviewOnly ? "復習が来ている問題はありません。" : "この条件の問題がありません。" }),
+        h("p", { text: state().training.reviewOnly ? "復習が来ている問題はない。" : "この条件の問題がない。" }),
         h("div", { className: "acts" }, [back, back ? null : ui.button("条件を選び直す", "main", app.openTraining), ui.button("ホームへ", "sub", app.goStart)])
       ])
     ]);

@@ -3,7 +3,7 @@ window.FREE_EDITION = {
   // 感想フォーム(Googleフォームなど)のURL。空なら「感想を送る」ボタンは出ない
   feedbackUrl: "",
   // ホームに出す一言
-  bandText: "ストーリーの「入門の門」で遊べます",
+  bandText: "ストーリーの「入門の門」で遊べる",
   // 道のりの下に出す一言
-  storyNote: "この先の道場は、いま準備中です。"
+  storyNote: "この先の道場は、いま準備中だ。"
 };

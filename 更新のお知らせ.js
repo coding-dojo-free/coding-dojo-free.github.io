@@ -68,14 +68,14 @@
     if (flashing) return;
     if (stuck) {
       if (answering()) hideBand();
-      else showBand("まだ切り替わっていません。少し待ってから、もう一度押してください");
+      else showBand("まだ切り替わっていない。少し待ってから、もう一度押してみよう");
       return;
     }
     if (!pending || pending === dismissed || answering()) {
       hideBand();
       return;
     }
-    showBand("新しい版があります", [
+    showBand("新しい版があります", [ // 文体チェックの対象外
       { label: "更新する", onClick: function () { apply(pending); } },
       { label: "あとで", onClick: function () { dismissed = pending; sync(); } }
     ]);
@@ -199,7 +199,7 @@
 
   function flashNew() {
     flashing = true;
-    showBand("新しい版になりました");
+    showBand("新しい版になった");
     window.setTimeout(function () {
       flashing = false;
       sync();

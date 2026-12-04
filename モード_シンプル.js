@@ -100,7 +100,7 @@
       type: "fill",
       level: 2,
       tags: [],
-      prompt: check.prompt || "確認です。ステップ" + (index + 1) + "で足した" + kind + "を、選択肢なしで1行書き直してください。",
+      prompt: check.prompt || "確認だ。ステップ" + (index + 1) + "で足した" + kind + "を、選択肢なしで1行書いてみよう。",
       code: "",
       accept: check.accept || [add.html || add.css || add.js],
       explain: step.question.explain,
@@ -202,9 +202,9 @@
   /* ---- 画面 ---- */
   function codeList(title, lines) {
     var nodes = [h("h3", { text: title })];
-    if (!lines.length) nodes.push(h("p", { className: "meta", text: "まだありません" }));
+    if (!lines.length) nodes.push(h("p", { className: "meta", text: "まだない" }));
     lines.forEach(function (line) {
-      var text = line.mark === "hide" ? "？ ここを自分で書きます" : line.text;
+      var text = line.mark === "hide" ? "？ ここは、自分で書こう" : line.text;
       nodes.push(h("pre", { className: "code" + (line.mark === "fresh" ? " fresh-line" : "") }, [h("code", { text: (line.mark === "fresh" ? "▶ " : "") + text })]));
     });
     return h("div", {}, nodes);
@@ -277,7 +277,7 @@
     var current = site();
     if (!current) {
       return h("section", { className: "view select" }, [
-        h("h1", { text: "シンプルモードの問題がありません。" }),
+        h("h1", { text: "シンプルモードの問題はない。" }),
         ui.button("ホームへ", "main", app.goStart)
       ]);
     }
@@ -306,7 +306,7 @@
     } else {
       body.push(h("div", { className: "ask ui-panel" }, [
         h("div", { className: "head" }, [h("span", { className: "cat", text: current.title }), h("span", { className: "meta", text: label })]),
-        h("p", { className: "q", text: "トップページができました。プレビューで、ボタンや並びを見てください。" })
+        h("p", { className: "q", text: "トップページができた! プレビューで、ボタンや並びを見てみよう" })
       ]));
     }
     body.push(h("div", { className: "acts low" }, [

@@ -339,8 +339,8 @@
     var loop = song.bars * 4;
     song.voices.forEach(function (track) {
       track.notes.forEach(function (note) {
-        if (!(note[0] >= 0) || note[0] >= loop) console.warn("BGMの音が小節の外です", name, note[0]);
-        if (!track.drum && !(note[1] > 0)) console.warn("BGMの音程が不正です", name, note[1]);
+        if (!(note[0] >= 0) || note[0] >= loop) console.warn("BGMの音が小節の外だ", name, note[0]);
+        if (!track.drum && !(note[1] > 0)) console.warn("BGMの音程が不正だ", name, note[1]);
       });
     });
   });

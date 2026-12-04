@@ -375,7 +375,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.save));
       if (!appState.skipStoryBackup && appState.save && appState.save.story) writeStoryBackup(appState.save.story);
     } catch (error) {
-      appState.notice = "進捗を保存できませんでした。設定から書き出しておくと安心です。";
+      appState.notice = "進捗を保存できなかった。設定から書き出しておくと安心";
     }
   }
 
@@ -409,7 +409,7 @@
       if (!parsed) {
         return {
           save: defaultSave(),
-          notice: "保存データの形がおかしいため、読み込みをスキップしました。",
+          notice: "保存データの形がおかしい。読み込みは飛ばした",
           ok: false
         };
       }
@@ -417,7 +417,7 @@
     } catch (error) {
       return {
         save: defaultSave(),
-        notice: "保存データの形がおかしいため、読み込みをスキップしました。",
+        notice: "保存データの形がおかしい。読み込みは飛ばした",
         ok: false
       };
     }
@@ -1165,7 +1165,7 @@
       setScreen(screen);
       return;
     }
-    appState.notice = label + "は、このあとの段階で開きます。";
+    appState.notice = label + "は、このあとの段階で開く。";
     render();
   }
 
@@ -1277,13 +1277,13 @@
     try {
       data = JSON.parse(text);
     } catch (error) {
-      appState.notice = "このファイルは進捗データとして読み込めませんでした。";
+      appState.notice = "このファイルは進捗データとして読み込めなかった。";
       render();
       return false;
     }
     var parsed = sanitizeSave(data);
     if (!parsed) {
-      appState.notice = "このファイルは進捗データとして読み込めませんでした。";
+      appState.notice = "このファイルは進捗データとして読み込めなかった。";
       render();
       return false;
     }
@@ -1294,7 +1294,7 @@
     userPersist();
     appState.skipStoryBackup = false;
     if (noStory) clearStoryBackup();
-    appState.notice = "進捗を読み込みました。";
+    appState.notice = "進捗を読み込んだ。";
     render();
     return true;
   }
@@ -1304,28 +1304,28 @@
     event.target.value = "";
     if (!file) return;
     if (file.size > MAX_IMPORT_BYTES) {
-      appState.notice = "ファイルが大きすぎるため、読み込みませんでした(上限 2MB)。";
+      appState.notice = "ファイルが大きすぎて、読み込めなかった(上限 2MB)。";
       render();
       return;
     }
     var reader = new FileReader();
     reader.onload = function () { importText(String(reader.result || "")); };
     reader.onerror = function () {
-      appState.notice = "このファイルは進捗データとして読み込めませんでした。";
+      appState.notice = "このファイルは進捗データとして読み込めなかった。";
       render();
     };
     reader.readAsText(file, "utf-8");
   }
 
   function resetSave() {
-    if (!window.confirm("進捗をすべて消します。元に戻せません。消してよいですか?")) return;
+    if (!window.confirm("進捗をすべて消す。元には戻せない。本当に消す?")) return;
     appState.save = defaultSave();
     appState.save.todayDate = appState.today;
     appState.skipStoryBackup = true;
     userPersist();
     appState.skipStoryBackup = false;
     clearStoryBackup();
-    appState.notice = "進捗を消しました。";
+    appState.notice = "進捗を消した。";
     render();
   }
 
@@ -1385,7 +1385,7 @@
     if (loaded.ok) persist();
     var app = document.getElementById("app");
     if (!Array.isArray(window.QUESTION_FILES)) {
-      console.warn("問題データ/_一覧.js に QUESTION_FILES がありません");
+      console.warn("問題データ/_一覧.js に QUESTION_FILES がない");
       window.QUESTION_FILES = [];
     }
     window.StudyUI.bindKeys();

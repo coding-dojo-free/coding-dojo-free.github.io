@@ -247,7 +247,7 @@
     if (!dict) return;
     var query = dict.query;
     if (!fold(query)) {
-      show(h("p", { className: "dict-empty", text: "調べたい言葉やエラー文を入力してください。" }));
+      show(h("p", { className: "dict-empty", text: "調べたい言葉やエラー文を入れてみよう" }));
       return;
     }
     var found = search(ensureIndex(), query);
@@ -256,7 +256,7 @@
       return;
     }
     if (!found.terms.length && !found.questions.length && !found.errors.length) {
-      var empty = [h("p", { className: "dict-empty", text: "見つかりませんでした。ほかの言い方で探してください。" })];
+      var empty = [h("p", { className: "dict-empty", text: "見つからなかった。別の言い方で探してみよう" })];
       if (found.similar.length) {
         empty.push(h("h2", { text: "似ている言葉" }));
         found.similar.forEach(function (term) {
@@ -332,7 +332,7 @@
       h("button", { type: "button", className: "dict-back", onClick: function () { sound.play("tap"); current().detail = ""; renderResults(); } }, [document.createTextNode("結果へ戻る")])
     ];
     if (!term) {
-      nodes.push(h("p", { text: "用語集に、まだこの言葉はありません。" }));
+      nodes.push(h("p", { text: "用語集に、まだこの言葉はない。" }));
       return h("div", {}, nodes);
     }
     nodes.push(h("h2", {}, pieces(term.name, query)));

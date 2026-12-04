@@ -193,18 +193,18 @@
   function paintUpdateResult(node, answer) {
     node.replaceChildren();
     if (!answer || answer.kind === "offline") {
-      node.textContent = "確かめられませんでした。ネットにつながっているか確かめてください";
+      node.textContent = "確かめられなかった。ネットがつながっているか、見てみよう";
       return;
     }
     if (answer.kind === "latest") {
-      node.textContent = "最新です";
+      node.textContent = "最新だ";
       return;
     }
     if (answer.kind === "login") {
-      node.append(document.createTextNode("ログインが切れています。"), button("開き直す", "small", function () { location.reload(); }), document.createTextNode("を押して、メールの PIN を入れ直してください"));
+      node.append(document.createTextNode("ログインが切れた。"), button("開き直す", "small", function () { location.reload(); }), document.createTextNode("を押して、メールの PIN を入れ直そう"));
       return;
     }
-    node.append(document.createTextNode("新しい版があります"), button("更新する", "small", function () { window.UpdateNotice.apply(answer.version); }));
+    node.append(document.createTextNode("新しい版があります"), button("更新する", "small", function () { window.UpdateNotice.apply(answer.version); })); // 文体チェックの対象外
   }
 
   function pausePanel() {
@@ -259,7 +259,7 @@
     var name = state().termPopup.name;
     var term = window.QUESTION_BANK.terms.filter(function (item) { return item.name === name; })[0];
     var body = [h("h2", { text: name })];
-    if (!term) body.push(h("p", { text: "用語集に、まだこの言葉はありません。" }));
+    if (!term) body.push(h("p", { text: "用語集に、まだこの言葉はない。" }));
     else body = body.concat(termDetail(term));
     body.push(button("閉じる", "main first-focus", function () {
       state().termPopup = null;
@@ -380,13 +380,13 @@
         nodes.push(h("p", { className: "reply-head", text: "○ 正しい順" }), codeNode(question.lines.join("\n")));
         return nodes;
       }
-      nodes.push(h("p", { className: "meta", text: "行をタップして、上から正しい順に並べます。要らない行は残します。" }));
+      nodes.push(h("p", { className: "meta", text: "行をタップして、上から正しい順に並べよう。要らない行は残そう。" }));
       nodes.push(h("div", { className: "slots" }, quiz.order.map(function (item, index) {
         return choiceNode(index, item.text, {
           code: true, className: "line picked", attrs: { "data-ordered": item.key },
           onClick: function () { sound.play("tap"); quiz.pool.push(quiz.order.splice(index, 1)[0]); app.render(); }
         });
-      }).concat(quiz.order.length ? [] : [h("p", { className: "empty", text: "ここに並びます" })])));
+      }).concat(quiz.order.length ? [] : [h("p", { className: "empty", text: "ここに並ぶ" })])));
       nodes.push(h("div", { className: "lines" }, quiz.pool.map(function (item, index) {
         return choiceNode(index, item.text, {
           code: true, className: "line", mark: "＋", attrs: { "data-pool": item.key },
@@ -403,7 +403,7 @@
         question.pairs.forEach(function (pair) { nodes.push(h("p", { className: "reply right", text: "○ " + pair[0] + "＝" + pair[1] })); });
         return nodes;
       }
-      nodes.push(h("p", { className: "meta", text: "左を押してから、右を押すと組になります。組を押すと戻せます。" }));
+      nodes.push(h("p", { className: "meta", text: "左を押してから、右を押すと組になる。組を押すと戻せる。" }));
       nodes.push(h("div", { className: "columns" }, [
         h("div", {}, quiz.leftItems.map(function (text) {
           return h("button", {

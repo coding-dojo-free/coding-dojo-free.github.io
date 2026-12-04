@@ -424,7 +424,7 @@
   function kokoroMarks(id) {
     var n = Math.min(3, (save().kokoroe[id] || 0));
     if (!n) return "";
-    return "心得 " + "●".repeat(n) + "○".repeat(3 - n) + "　負けるたびに1つたまり、次の勝負で体力と回復が少し増えます。";
+    return "心得 " + "●".repeat(n) + "○".repeat(3 - n) + "　負けるたびに1つたまり、次の勝負で体力と回復が少し増える。";
   }
 
   function kokoroBlock(id) {
@@ -432,7 +432,7 @@
     if (!n) return null;
     return h("div", { className: "dojo-kokoro" }, [
       h("p", {}, [h("b", { text: "心得 " + "●".repeat(n) + "○".repeat(3 - n) })]),
-      h("p", { text: "負けるたびに1つたまり、次の勝負で体力と回復が少し増えます。" })
+      h("p", { text: "負けるたびに1つたまり、次の勝負で体力と回復が少し増える。" })
     ]);
   }
 
@@ -784,7 +784,7 @@
 
   function viewDojo() {
     var dojo = findDojo(run().dojoId) || dojos()[0];
-    if (!dojo) return h("section", { className: "view story" }, [h("p", { text: "道場がありません。" })]);
+    if (!dojo) return h("section", { className: "view story" }, [h("p", { text: "道場がない。" })]);
     var mark = calc.markOf(save(), dojos(), dojo, questionsOf);
     var preparing = calc.preparing(dojo, questionsOf(dojo));
     var mood = calc.feel(level(), dojo.recommend);
@@ -802,7 +802,7 @@
     }
     rows.push(actionRow(ui.button("街道へもどる", "sub", function () { run().phase = "map"; app.render(); }), ""));
     var tip = save().tipsSeen && save().tipsSeen.dojo ? null : h("div", { className: "dojo-tip", id: "dojo-tip" }, [
-      h("p", { text: "道場破りは師範とクイズで勝負、修行は読んで学ぶ・練習することです。" }),
+      h("p", { text: "道場破りは、師範とクイズで勝負する。修行は、読んで学ぶことだ。" }),
       ui.button("わかった", "small sub", function () {
         if (!save().tipsSeen || typeof save().tipsSeen !== "object") save().tipsSeen = {};
         save().tipsSeen.dojo = true;
@@ -821,7 +821,7 @@
         h("p", { text: "いまの Lv " + level() + "　/　この道場のめやす Lv " + dojo.recommend })
       ])
     ];
-    if (mood === "厳しい") notes.push(h("p", { className: "dojo-warn", text: "修行で Lv を上げると、勝ちやすくなります。" }));
+    if (mood === "厳しい") notes.push(h("p", { className: "dojo-warn", text: "修行で Lv を上げると、勝ちやすくなる。" }));
     if (preparing) notes.push(h("p", { text: "準備中。修行を 10 問こなすと、次の道場が開く。（" + (save().practice[dojo.id] || 0) + " / 10）" }));
     notes.push(kokoroBlock(dojo.id));
     var sprite = dots("foe", dojo.master.palette);

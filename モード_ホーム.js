@@ -103,7 +103,7 @@
         h("h1", { className: "hidden-title", text: "コーディング道場" }),
         h("div", { className: "rank", id: "rank", text: app.rankName() })
       ]),
-      Object.keys(save.progress || {}).length ? null : h("p", { className: "first-banner", id: "first-banner", text: "まずはストーリーの入門の門から" }),
+      Object.keys(save.progress || {}).length ? null : h("p", { className: "first-banner", id: "first-banner", text: "まずは、ストーリーの入門の門から始めよう" }),
       h("div", { className: "modes" }, [
         story,
         extraButton("mode-dict", "辞書", "言葉を調べる", "--block-5", function () { app.openDictionary(); })
@@ -113,7 +113,7 @@
         h("button", { type: "button", className: "badge due", id: "due-button", disabled: !due, onClick: function () { sound.play("go"); app.startTraining(true); } }, dueText),
         next
           ? ui.button(next.text, "sub", next.run, { id: "continue" })
-          : ui.button("おまかせで" + save.settings.sessionSize + "問はじめる", "sub", app.startQuick, { id: "quick-start" })
+          : ui.button("おまかせで" + save.settings.sessionSize + "問、はじめよう", "sub", app.startQuick, { id: "quick-start" })
       ])
     ]);
   }

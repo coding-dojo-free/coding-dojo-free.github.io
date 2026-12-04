@@ -318,7 +318,7 @@
     var one = option(col, side);
     D.pair.className = "pair" + (side ? "" : " up");
     D.me.preview(one, battle.placing);
-    if (!one) { D.hint.replaceChildren(document.createTextNode("ここには置けません")); return; }
+    if (!one) { D.hint.replaceChildren(document.createTextNode("ここには置けない")); return; }
     var burst = one.result.burst;
     D.hint.replaceChildren(
       document.createTextNode(burst ? burst + "個はじける" + (one.result.chain > 1 ? "・" + one.result.chain + "連鎖!" : "") : "まだ消えない"),
@@ -702,7 +702,7 @@
         return h("li", {}, [h("b", { text: headText(seen[id].prompt) }), h("span", { text: seen[id].line })]);
       })) : null,
       rest > 0 ? h("p", { text: "ほか " + rest + " 件を復習へ" }) : null,
-      h("p", { text: missed.length ? "復習に入れた問題: " + missed.length + "問" : "間違えた問題はありません。" }),
+      h("p", { text: missed.length ? "復習に入れた問題は、" + missed.length + "問" : "間違えた問題はない。" }),
       h("p", { className: "meta", id: "cpu-rate", text: foe().name + "の正解率 " + battle.accuracy.toFixed(2) + "（" + (battle.weaker ? "一段弱い" : foe().level) + "）" })
     ]);
     var box = ui.resultPanel({
@@ -780,7 +780,7 @@
         return node;
       })),
       h("div", { className: "ui-panel how" }, [
-        h("p", { className: "how-long", text: "クイズに正解すると、その分野の色の玉がもらえます。パズルで3つそろえると相手へ飛び、相手の盤を10段まで積ませたら勝ち。" }),
+        h("p", { className: "how-long", text: "クイズに正解すると、その分野の色の玉がもらえる。パズルで3つそろえると相手へ飛び、相手の盤を10段まで積ませたら勝ち。" }),
         h("p", { className: "how-short", text: "クイズで玉をもらい、3つそろうと相手へ飛ぶ。" }),
         placeSwitch()
       ]),
@@ -791,7 +791,7 @@
 
   function viewEmpty() {
     return h("section", { className: "view select" }, [
-      h("h1", { text: "この分野の組み合わせでは、対戦できる問題がありません。" }),
+      h("h1", { text: "この分野の組み合わせでは、対戦できる問題がない。" }),
       ui.button("相手と分野を選び直す", "main", openBattle),
       ui.button("ホームへ", "sub", app.goStart)
     ]);

@@ -39,7 +39,7 @@
     return ROW_OF[first] || "その他";
   }
 
-  var KANA = "ぁあぃいぅうぇえぉおかきくけこがぎぐげごさしすせそざじずぜぞたっちつてとだぢづでどなにぬねのはひふへほばびぶべぼぱぴぷぺぽまみむめもゃやゅゆょよらりるれろゎわゐゑをんー";
+  var KANA = "ぁあぃいぅうぇえぉおかきくけこがぎぐげごさしすせそざじずぜぞたっちつてとだぢづでどなにぬねのはひふへほばびぶべぼぱぴぷぺぽまみむめもゃやゅゆょよらりるれろゎわゐゑをんー"; // 文体チェックの対象外
 
   function kanaRank(ch) {
     var index = KANA.indexOf(ch);
@@ -164,7 +164,7 @@
   function listNodes() {
     var terms = shownTerms();
     var nodes = [];
-    if (!terms.length) nodes.push(h("p", { className: "empty", text: "一致する用語はありません。" }));
+    if (!terms.length) nodes.push(h("p", { className: "empty", text: "一致する用語はない。" }));
     var lastRow = "";
     terms.forEach(function (term) {
       var row = rowOf(term);
@@ -229,7 +229,7 @@
       similar.length ? h("p", { className: "extras" }, [document.createTextNode("まぎらわしい言葉: ")].concat(similar.map(function (name) {
         return h("button", { type: "button", className: "term-inline", text: name, onClick: function () { if (termByName(name)) choose(name); } });
       }))) : null,
-      count ? ui.button("この用語の問題を解く（" + count + "問）", "main", function () { startQuiz(term.name); }, { id: "solve-" + term.name }) : h("p", { text: "この用語の問題は、まだありません。" })
+      count ? ui.button("この用語の問題を解く（" + count + "問）", "main", function () { startQuiz(term.name); }, { id: "solve-" + term.name }) : h("p", { text: "この用語の問題は、まだない。" })
     ]));
   }
 
@@ -258,7 +258,7 @@
     }
     var term = termByName(current.name);
     return [
-      term ? entry(term) : h("div", { className: "ui-panel entry" }, [h("h2", { text: "用語の図鑑" }), h("p", { text: "一覧から言葉を選ぶと、説明と、その言葉を使う問題が出ます。" })]),
+      term ? entry(term) : h("div", { className: "ui-panel entry" }, [h("h2", { text: "用語の図鑑" }), h("p", { text: "一覧から言葉を選ぶと、説明と、その言葉を使う問題が出る" })]),
       h("div", { className: "acts low" }, [
         ui.button("用語の問題をまとめて解く（" + termQuestions().length + "問）", "pink", function () { startQuiz("用語の問題", termQuestions()); }, { id: "solve-all" }),
         ui.button("ホームへ", "sub small", app.goStart)
