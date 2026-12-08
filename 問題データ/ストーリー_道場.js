@@ -5,6 +5,7 @@ window.STORY_DOJOS = [
     "name": "入門の門",
     "theme": "学び方・調べ方・AIへの聞き方",
     "chapter": "第一の門 学び方",
+    "book": "p0",
     "order": 1,
     "master": {
       "name": "門番カドノ",

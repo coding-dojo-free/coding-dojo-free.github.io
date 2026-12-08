@@ -200,6 +200,9 @@
     },
     dict: function () {
       return [rect(16, 14, 104, 94, 10, "--white"), path("M36 38 h64 M36 54 h64 M36 70 h40", null, 5), circle(132, 64, 24, "--accent-y", 6), path("M150 82 L170 104", null, 8)];
+    },
+    book: function () {
+      return [rect(28, 16, 124, 90, 8, "--white"), path("M90 16 V106", null, 4), path("M42 36 h36 M42 52 h36 M42 68 h24", null, 4), path("M102 36 h36 M102 52 h36 M102 68 h24", null, 4), rect(46, 78, 28, 12, 3, "--accent-y", 3)];
     }
   };
   function picture(name) { return svg("svg", { viewBox: "0 0 180 120", "aria-hidden": "true" }, PICTURES[name]()); }

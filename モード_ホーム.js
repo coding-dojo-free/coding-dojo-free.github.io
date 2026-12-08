@@ -55,7 +55,18 @@
       if (found || !saved || saved.finished || saved.nextStep < 1) return;
       found = { text: "つづきから（サイト作り " + Math.min(saved.nextStep, site.steps.length) + "/" + site.steps.length + "）", run: function () { app.views.simple.openSite(site.id); } };
     });
+    if (found) return found;
+    var book = state().save.book;
+    if (book && book.last && app.views.book) {
+      return { text: "つづきから（参考書）", run: function () { app.views.book.openSection(book.last); } };
+    }
     return found;
+  }
+
+  function bookSpot() {
+    var book = state().save.book;
+    if (!book || !book.read || !book.read.length) return "目次から読む";
+    return "読んだ " + book.read.length + "節";
   }
 
   function storySpot() {
@@ -70,9 +81,10 @@
   }
 
   function extraButton(id, title, note, color, run) {
+    var pics = { "story-open": "story", "mode-dict": "dict", "book-open": "book" };
     var node = h("button", { type: "button", className: "ui-btn mode-btn", id: id }, [
       h("span", {}, [h("strong", { text: title }), h("small", { text: note })]),
-      fx.picture(id === "story-open" ? "story" : "dict")
+      fx.picture(pics[id] || "dict")
     ]);
     node.style.setProperty("--c", "var(" + color + ")");
     node.addEventListener("click", function () {
@@ -95,6 +107,7 @@
     var alive = streak.lastDate === state().today || streak.lastDate === app.addDays(state().today, -1);
     var dueText = due ? [document.createTextNode("復習 "), h("span", {}, [h("span", { className: "num", text: String(due) }), document.createTextNode("件")])] : [document.createTextNode("復習")];
     var story = extraButton("story-open", "ストーリー", storySpot(), "--accent-o", function () { if (app.views.story) app.views.story.open(); });
+    var bookBtn = extraButton("book-open", "参考書", bookSpot(), "--accent-m", function () { if (app.views.book) app.views.book.open(); });
     if (!Object.keys(save.progress || {}).length) story.className += " glow";
     return h("section", { className: "view home" }, [
       h("div", { className: "logo" }, [
@@ -106,6 +119,7 @@
       Object.keys(save.progress || {}).length ? null : h("p", { className: "first-banner", id: "first-banner", text: "まずは、ストーリーの入門の門から始めよう" }),
       h("div", { className: "modes" }, [
         story,
+        bookBtn,
         extraButton("mode-dict", "辞書", "言葉を調べる", "--block-5", function () { app.openDictionary(); })
       ].concat(MODES.map(modeButton))),
       h("div", { className: "foot" }, [

@@ -502,7 +502,7 @@
     var screen = run();
     screen.dojoId = id;
     screen.battle = null;
-    screen.phase = screen.returnScroll ? "scroll" : "dojo";
+    screen.phase = screen.returnScroll ? "learn" : "dojo";
     screen.returnScroll = false;
     app.setScreen("story");
   }
@@ -622,11 +622,10 @@
   }
 
   function openLessonMenu(dojo) {
-    run().phase = lessonList(dojo.id).length ? "learn" : "dojo";
+    run().phase = "learn";
     run().dojoId = dojo.id;
     run().returnScroll = false;
-    if (!lessonList(dojo.id).length) startPractice(dojo);
-    else app.render();
+    app.render();
   }
 
   function textWithTerms(className, text, terms) {
@@ -648,10 +647,10 @@
         h("div", { className: "story-body" }, [
           h("p", { text: lessonProgressText(dojo) }),
           actionRow(ui.button("学ぶ", "main", function () {
-            run().phase = "scroll";
-            run().lesson = 0;
-            app.render();
-          }, { id: "learn" }), "この道場の内容を、読んでわかる"),
+            if (!app.views.book) return;
+            if (dojo.book) app.views.book.openChapter(dojo.book);
+            else app.views.book.open();
+          }, { id: "learn" }), "この道場に合う参考書の章を開く"),
           actionRow(ui.button("クイズで修行", "lime", function () {
             run().returnScroll = false;
             startPractice(dojo);
@@ -659,70 +658,6 @@
         ]),
         h("div", { className: "acts" }, [
           ui.button("道場へもどる", "sub", function () { run().phase = "dojo"; app.render(); }, { id: "back-dojo-menu" })
-        ])
-      ])
-    ]);
-  }
-
-  function viewScroll() {
-    var dojo = findDojo(run().dojoId);
-    var list = dojo ? lessonList(dojo.id) : [];
-    var lesson = currentLesson();
-    if (!dojo || !lesson) return viewDojo();
-    var index = run().lesson || 0;
-    var questions = (lesson.questionIds || []).map(app.questionById).filter(Boolean);
-    var body = [
-      h("p", { className: "scroll-kicker", text: "巻物　" + dojo.name + "　" + (index + 1) + " / " + list.length }),
-      h("h2", { text: lesson.title || "" })
-    ];
-    if (lesson.point) body.push(h("p", { className: "scroll-point", text: lesson.point }));
-    body.push(textWithTerms("", lesson.body, lesson.terms));
-    body.push(h("h3", { className: "scroll-h", text: "たとえるなら" }));
-    body.push(textWithTerms("", lesson.analogy, lesson.terms));
-    if (lesson.example) {
-      body.push(h("h3", { className: "scroll-h", text: "例" }));
-      body.push(app.codeBlock(lesson.example));
-    }
-    body.push(h("h3", { className: "scroll-h", text: "よくある勘違い" }));
-    (lesson.mistakes || []).forEach(function (line) {
-      body.push(textWithTerms("scroll-miss", "・" + line, lesson.terms));
-    });
-    if (lesson.point) {
-      body.push(h("h3", { className: "scroll-h", text: "ここだけ覚えよう" }));
-      body.push(h("p", { className: "scroll-point", text: lesson.point }));
-    }
-    body.push(h("h3", { className: "scroll-h", text: "この節の言葉" }));
-    body.push(h("div", { className: "lesson-terms" }, (lesson.terms || []).map(function (name) {
-      return h("button", {
-        type: "button",
-        className: "term-inline",
-        text: name,
-        onClick: function () { app.openTerm(name); }
-      });
-    })));
-    var nav = [];
-    if (index > 0) {
-      nav.push(ui.button("前へ", "sub", function () {
-        run().lesson = index - 1;
-        app.render();
-      }, { id: "lesson-prev" }));
-    }
-    nav.push(ui.button(index >= list.length - 1 ? "道場へもどる" : "次へ", "main", function () {
-      markLessonRead(dojo, lesson);
-      if (index >= list.length - 1) run().phase = "dojo";
-      else run().lesson = index + 1;
-      app.render();
-    }, { id: "lesson-next" }));
-    return h("section", { className: "view story" }, [
-      h("div", { className: "story-window" }, [
-        h("div", { className: "story-title" }, [dots("hero"), h("span", { text: "巻物　" + dojo.name })]),
-        h("div", { className: "story-scroll", "data-scroll": "lesson" }, body),
-        h("div", { className: "scroll-actions" }, [
-          ui.button("この節の問題を" + questions.length + "問解く", "lime", function () {
-            run().returnScroll = true;
-            startPractice(dojo, questions);
-          }, { id: "lesson-quiz" }),
-          h("div", { className: "scroll-nav" }, nav)
         ])
       ])
     ]);
@@ -820,7 +755,7 @@
       tip,
       h("h2", { className: "dojo-label", text: "この道場で学ぶこと" }),
       h("p", { className: "dojo-theme", text: dojo.theme }),
-      h("p", { className: "dojo-theme", text: lessonProgressText(dojo) }),
+      h("p", { className: "dojo-theme", text: lessonProgressText(dojo) || dojo.chapter || "" }),
       h("div", { className: "dojo-feel" }, [
         h("p", {}, [h("b", { text: "勝ちやすさ" }), document.createTextNode("　" + feel.stars + "　" + feel.label)]),
         h("p", { text: "いまの Lv " + level() + "　/　この道場のめやす Lv " + dojo.recommend })
@@ -981,7 +916,7 @@
     if (phase === "prologue") return viewPrologue();
     if (phase === "dojo") return viewDojo();
     if (phase === "learn") return viewLearnMenu();
-    if (phase === "scroll") return viewScroll();
+    if (phase === "scroll") return viewLearnMenu();
     if (phase === "battle") return viewBattle();
     if (phase === "result") return viewResult();
     if (phase === "ending") return viewEnding();
@@ -1036,25 +971,6 @@
   };
   viewStory.leave = function () { stopClock(); clearGrade(); };
   viewStory.after = function () {
-    if (run().phase === "scroll") {
-      var box = document.querySelector("[data-scroll='lesson']");
-      if (box) {
-        var showMore = function () {
-          if (box.scrollTop + box.clientHeight < box.scrollHeight - 8) box.setAttribute("data-more", "1");
-          else box.removeAttribute("data-more");
-        };
-        showMore();
-        box.addEventListener("scroll", showMore);
-      }
-      var lesson = currentLesson();
-      var dojo = findDojo(run().dojoId);
-      if (box && lesson && dojo && lessonReadIds(dojo.id).indexOf(lesson.id) === -1) {
-        var atEnd = function () { return box.scrollTop + box.clientHeight >= box.scrollHeight - 8; };
-        var done = function () { markLessonRead(dojo, lesson); app.render(); };
-        if (atEnd()) done();
-        else box.addEventListener("scroll", function () { if (atEnd()) done(); });
-      }
-    }
     var choices = document.querySelector(".story-ask .choices.stack");
     if (choices) {
       var wrapped = Array.prototype.some.call(choices.querySelectorAll("span"), function (span) {

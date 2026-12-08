@@ -31,6 +31,12 @@
   }
 
   function storyBack(training) {
+    var book = training && training.options && training.options.book;
+    if (book && app.views.book) {
+      return ui.button("参考書へもどる", "main", function () {
+        app.views.book.openSection(book.sectionId);
+      }, { id: "back-book" });
+    }
     var story = training && training.options && training.options.story;
     if (!story || !app.views.story) return null;
     var dojo = (window.STORY_DOJOS || []).filter(function (item) { return item.id === story.dojoId; })[0];

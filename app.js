@@ -6,7 +6,7 @@
 (function () {
   var STORAGE_KEY = "codingStudyApp.free.v1";
   var STORY_BACKUP_KEY = "codingStudyApp.free.v1.story控え";
-  var STORY_KNOWN = ["progress", "todayCount", "todayDate", "settings", "streak", "battleRecord", "opponents", "xp", "simpleProgress", "recentAnswers", "story"];
+  var STORY_KNOWN = ["progress", "todayCount", "todayDate", "settings", "streak", "battleRecord", "opponents", "xp", "simpleProgress", "recentAnswers", "story", "book"];
   var BOX_INTERVAL_DAYS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
   var seenIds = Object.create(null);
   var MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -108,7 +108,8 @@
       xp: 0,
       simpleProgress: {},
       recentAnswers: [],
-      story: defaultStory()
+      story: defaultStory(),
+      book: { read: [], last: "" }
     };
   }
 
@@ -143,6 +144,18 @@
       if (!storyIdOk(id) || !Number.isInteger(n) || n < 1 || n > max) return;
       out[id] = n;
     });
+    return out;
+  }
+
+  function sanitizeBook(data) {
+    var out = { read: [], last: "" };
+    if (!data || typeof data !== "object" || Array.isArray(data)) return out;
+    if (Array.isArray(data.read)) {
+      data.read.forEach(function (id) {
+        if (storyIdOk(id) && out.read.indexOf(id) < 0 && out.read.length < 400) out.read.push(id);
+      });
+    }
+    if (typeof data.last === "string" && (data.last === "" || storyIdOk(data.last))) out.last = data.last;
     return out;
   }
 
@@ -364,7 +377,8 @@
       battleRecord: { wins: battle.wins, losses: battle.losses, draws: battle.draws },
       simpleProgress: simpleProgress,
       recentAnswers: recentAnswers,
-      story: sanitizeStory(data.story)
+      story: sanitizeStory(data.story),
+      book: sanitizeBook(data.book)
     };
     return carryExtras(data, built);
   }
