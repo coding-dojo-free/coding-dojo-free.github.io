@@ -430,12 +430,19 @@
   function open() {
     var s = state();
     if (blocked(s)) return;
-    if (!index) prepare(root.QUESTION_BANK, root.SIMPLE_MODE);
     s.pause = false;
     s.termPopup = null;
     s.showSkipReasons = false;
-    s.dictionary = { query: "", detail: "", explainId: "", opened: true };
-    app.render();
+    s.dictionary = null;
+    if (s.screen === "terms") {
+      var field = document.getElementById("term-search");
+      if (field) field.focus();
+      return;
+    }
+    if (app.views.terms && app.views.terms.open) {
+      var keep = s.screen && s.screen !== "start" && s.screen !== "title";
+      app.views.terms.open(keep ? { keepQuiz: true, returnScreen: s.screen } : null);
+    }
   }
 
   function close() {

@@ -1,4 +1,4 @@
-/* ホーム。ストーリーと辞書を、4つのモードと同じ大きさで並べる。 */
+/* ホーム。ストーリー、参考書、辞書を、対戦と同じ大きさで並べる。 */
 (function () {
   var app = window.StudyApp;
   var fx = window.StudyFx;
@@ -12,7 +12,7 @@
     ["battle", "対戦", "クイズ×パズルで勝負", "--cpu"],
     ["simple", "シンプル", "サイトを組み立てる", "--accent-y"],
     ["training", "トレーニング", "解説つきでじっくり", "--accent-l"],
-    ["terms", "用語", "言葉を使って解く", "--accent-m"]
+    ["terms", "辞書", "言葉を調べて解く", "--block-5"]
   ];
 
   function open(id, label) {
@@ -23,7 +23,7 @@
   function modeButton(mode) {
     var node = h("button", { type: "button", className: "ui-btn mode-btn", id: "mode-" + mode[0] }, [
       h("span", {}, [h("strong", { text: mode[1] }), h("small", { text: mode[2] })]),
-      fx.picture(mode[0])
+      fx.picture(mode[0] === "terms" ? "dict" : mode[0])
     ]);
     node.style.setProperty("--c", "var(" + mode[3] + ")");
     node.addEventListener("click", function () {
@@ -117,11 +117,7 @@
         h("div", { className: "rank", id: "rank", text: app.rankName() })
       ]),
       Object.keys(save.progress || {}).length ? null : h("p", { className: "first-banner", id: "first-banner", text: "まずは、ストーリーの入門の門から始めよう" }),
-      h("div", { className: "modes" }, [
-        story,
-        bookBtn,
-        extraButton("mode-dict", "辞書", "言葉を調べる", "--block-5", function () { app.openDictionary(); })
-      ].concat(MODES.map(modeButton))),
+      h("div", { className: "modes" }, [story, bookBtn].concat(MODES.map(modeButton))),
       h("div", { className: "foot" }, [
         save.settings.showStreak ? h("div", { className: "badge goal" }, [document.createTextNode("連続 " + (alive ? streak.count : 0) + " 日")]) : null,
         h("button", { type: "button", className: "badge due", id: "due-button", disabled: !due, onClick: function () { sound.play("go"); app.startTraining(true); } }, dueText),

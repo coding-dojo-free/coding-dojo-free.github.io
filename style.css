@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes logo-drop { 0% { transform: translateY(-260%); } 78% { transform: translateY(0); } 88% { transform: translateY(6%) scale(1.05, .9); } 100% { transform: none; } }
 .logo-big { font-weight: 900; font-size: calc(var(--u) * 92); line-height: 1; color: var(--accent-y); -webkit-text-stroke: calc(var(--u) * 14) var(--line); paint-order: stroke fill; letter-spacing: .02em; }
 .rank { padding: 2px 14px; border: 3px solid var(--line); border-radius: 10px; background: var(--white); font-weight: 900; font-size: max(14px, calc(var(--u) * 17)); }
-.modes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: var(--g); }
+.modes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--g); }
 .mode-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; border-radius: calc(var(--u) * 28); padding: calc(var(--u) * 10) calc(var(--u) * 34) calc(var(--u) * 10); overflow: hidden; }
 .mode-btn strong { display: block; white-space: nowrap; font-size: calc(var(--u) * 46); line-height: 1.15; }
 .mode-btn small { font-size: max(16px, calc(var(--u) * 22)); font-weight: 900; }
@@ -538,7 +538,7 @@ br.phone-only { display: none; }
   .logo-row .block { width: 28px; height: 28px; font-size: 16px; }
   .logo-big { font-size: 26px; -webkit-text-stroke-width: 4px; }
   .rank { font-size: 13px; padding: 0 8px; }
-  .modes { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(44px, 1fr)); gap: 8px; }
+  .modes { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(44px, 1fr)); gap: 8px; }
   .mode-btn { min-height: 44px; padding: 4px; border-radius: 16px; gap: 0; }
   .mode-btn strong { font-size: 15px; white-space: normal; }
   .mode-btn small { font-size: 11px; line-height: 1.2; }
@@ -884,6 +884,7 @@ br.phone-only { display: none; }
   .terms .term-main { order: 1; flex: 0 0 auto; min-height: 0; max-height: 42%; overflow: auto; }
   .terms .term-side { order: 2; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .terms .term-index { display: flex; flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .terms #term-list { flex: 1 0 180px; min-height: 180px; }
   .terms .drawer-button { display: none; }
   .terms .term-side.open + .term-main { display: block; }
 }

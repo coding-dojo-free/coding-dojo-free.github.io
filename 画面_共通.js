@@ -4,7 +4,7 @@
   var app = window.StudyApp;
   var fx = window.StudyFx;
   var sound = window.StudySound;
-  var MODE_NAMES = { title: "", start: "", battle: "クイズ対戦", simple: "シンプル", training: "トレーニング", terms: "用語", story: "ストーリー" };
+  var MODE_NAMES = { title: "", start: "", battle: "クイズ対戦", simple: "シンプル", training: "トレーニング", terms: "辞書", story: "ストーリー" };
   var overlayKey = "";
   var overlaySave = null;
   var motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;

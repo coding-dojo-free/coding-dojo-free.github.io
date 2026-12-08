@@ -1,4 +1,4 @@
-/* 用語モード。図鑑の一覧から言葉を選び、その言葉を使う問題に「提示する」で答える。 */
+/* 辞書。言葉の一覧と習得、その問題、エラー文と問題の検索を一つの画面にまとめる。 */
 (function () {
   var app = window.StudyApp;
   var ui = window.StudyUI;
@@ -24,7 +24,7 @@
   }
 
   function freshSession() {
-    return { phase: "list", query: "", category: "", name: "", drawer: false };
+    return { phase: "list", query: "", category: "", name: "", drawer: false, returnScreen: "" };
   }
 
   function toHiragana(text) {
@@ -104,9 +104,23 @@
     current.phase = "list";
     current.name = name;
     current.drawer = false;
-    state().quiz = null;
-    state().quizNext = null;
+    if (!current.returnScreen) {
+      state().quiz = null;
+      state().quizNext = null;
+    }
     app.render();
+  }
+
+  function lookup() {
+    var query = session().query || "";
+    if (!window.StudyDict || !StudyDict.fold(query)) return null;
+    StudyDict.prepare(window.QUESTION_BANK, window.SIMPLE_MODE);
+    return StudyDict.search(StudyDict.index(), query);
+  }
+
+  function solveHit(question, questions) {
+    var rest = questions.filter(function (item) { return item.id !== question.id; });
+    app.startTraining(false, { questions: [question].concat(rest).slice(0, 30), fromDictionary: true });
   }
 
   function backToList() {
@@ -164,7 +178,19 @@
   function listNodes() {
     var terms = shownTerms();
     var nodes = [];
-    if (!terms.length) nodes.push(h("p", { className: "empty", text: "一致する用語はない。" }));
+    if (!terms.length) {
+      nodes.push(h("p", { className: "empty", text: "一致する用語はない。" }));
+      var found = lookup();
+      if (found && found.similar && found.similar.length) {
+        nodes.push(h("h3", { text: "似ている言葉" }));
+        found.similar.forEach(function (term) {
+          nodes.push(h("button", {
+            type: "button", className: "term-row", "data-term": term.name,
+            onClick: function () { choose(term.name); }
+          }, [h("span", { text: term.name }), h("em", { text: term.short || "" })]));
+        });
+      }
+    }
     var lastRow = "";
     terms.forEach(function (term) {
       var row = rowOf(term);
@@ -185,6 +211,14 @@
   function repaintList() {
     var list = document.getElementById("term-list");
     if (list) list.replaceChildren.apply(list, listNodes());
+  }
+
+  function repaintHits() {
+    var host = document.getElementById("dict-hits");
+    if (!host) return;
+    var found = lookup();
+    var panel = found ? hitPanel(found) : null;
+    host.replaceChildren.apply(host, panel ? [panel] : []);
   }
 
   function tabs() {
@@ -208,11 +242,18 @@
         h("p", { className: "learned", text: "覚えた用語 " + steady + " / " + all.length }),
         tabs(),
         h("input", {
-          id: "term-search", type: "search", className: "ui-input", placeholder: "用語をさがす", "aria-label": "用語をさがす", value: current.query || "",
+          id: "term-search", type: "search", className: "ui-input", placeholder: "言葉やエラー文", "aria-label": "辞書を検索", value: current.query || "",
           onInput: function (event) {
-            // 入力欄は作り直さず、下の一覧だけを描き直す(日本語の変換を途切れさせない)
+            // 入力欄は作り直さず、一覧と検索結果だけを描き直す(日本語の変換を途切れさせない)
             current.query = event.target.value;
+            var picked = termByName(current.name);
+            if (picked && !matches(picked, current.query)) {
+              current.name = "";
+              var shown = document.getElementById("term-entry");
+              if (shown) shown.remove();
+            }
             repaintList();
+            repaintHits();
           }
         }),
         h("div", { id: "term-list", "data-scroll": "terms" }, listNodes())
@@ -240,7 +281,7 @@
       return [ui.resultPanel({
         title: "調査おわり", kind: "quiet",
         scores: [["正解", current.correct], ["解答", current.answered], ["経験値 +", state().xpGained]],
-        actions: [ui.button("図鑑へ戻る", "main", backToList, { id: "to-list" }), ui.button("ホームへ", "sub", app.goStart)]
+        actions: [ui.button("辞書へ戻る", "main", backToList, { id: "to-list" }), ui.button("ホームへ", "sub", app.goStart)]
       })];
     }
     if (current.phase === "play" && quiz) {
@@ -253,17 +294,55 @@
           ui.button("もういちど解く", "sub", app.retryQuiz, { id: "retry-button" })
         ]));
       }
-      nodes.push(h("div", { className: "acts low" }, [ui.button("図鑑へ戻る", "sub small", backToList)]));
+      nodes.push(h("div", { className: "acts low" }, [ui.button("辞書へ戻る", "sub small", backToList)]));
       return nodes;
     }
     var term = termByName(current.name);
-    return [
-      term ? entry(term) : h("div", { className: "ui-panel entry" }, [h("h2", { text: "用語の図鑑" }), h("p", { text: "一覧から言葉を選ぶと、説明と、その言葉を使う問題が出る" })]),
-      h("div", { className: "acts low" }, [
-        ui.button("用語の問題をまとめて解く（" + termQuestions().length + "問）", "pink", function () { startQuiz("用語の問題", termQuestions()); }, { id: "solve-all" }),
-        ui.button("ホームへ", "sub small", app.goStart)
-      ])
-    ];
+    var found = lookup();
+    var hits = found ? hitPanel(found) : null;
+    var body = [];
+    if (term) body.push(h("div", { id: "term-entry" }, [entry(term)]));
+    else if (!hits) body.push(h("div", { className: "ui-panel entry" }, [h("h2", { text: "辞書" }), h("p", { text: "一覧から言葉を選ぶと、説明と、その言葉を使う問題が出る" })]));
+    body.push(h("div", { id: "dict-hits" }, hits ? [hits] : []));
+    var back = current.returnScreen ? ui.button("もどる", "sub small", function () {
+      var screen = session().returnScreen;
+      session().returnScreen = "";
+      app.setScreen(screen);
+    }, { id: "dict-return" }) : null;
+    body.push(h("div", { className: "acts low" }, [
+      h("button", { type: "button", className: "ui-btn pink", id: "solve-all", onClick: function () { sound.play("tap"); startQuiz("用語の問題", termQuestions()); } }, [
+        document.createTextNode("用語の問題をまとめて解く"),
+        h("br", { className: "phone-only" }),
+        document.createTextNode("（" + termQuestions().length + "問）")
+      ]),
+      back,
+      ui.button("ホームへ", "sub small", app.goStart)
+    ]));
+    return body;
+  }
+
+  function hitPanel(found) {
+    var nodes = [];
+    if (found.errors.length) {
+      nodes.push(h("h3", { text: "エラー文 " + found.errors.length + "件" }));
+      found.errors.slice(0, 8).forEach(function (hit) {
+        nodes.push(h("p", { className: "dict-row static", text: hit.text + "（" + hit.count + "問）" }));
+      });
+    }
+    if (found.questions.length) {
+      nodes.push(h("h3", { text: "問題 " + found.questions.length + "件" }));
+      var questions = found.questions.map(function (hit) { return hit.question; });
+      found.questions.slice(0, 8).forEach(function (hit) {
+        nodes.push(h("div", { className: "dict-question" }, [
+          h("span", { className: "dict-row static", text: StudyDict.head(hit.question.prompt) }),
+          h("button", {
+            type: "button", className: "dict-solve", text: "解く",
+            onClick: function () { sound.play("go"); solveHit(hit.question, questions); }
+          })
+        ]));
+      });
+    }
+    return nodes.length ? h("div", { className: "ui-panel entry" }, nodes) : null;
   }
 
   function viewTerms() {
@@ -278,13 +357,21 @@
     ui.runCounts(document.getElementById("app"));
   };
 
-  function openTerms() {
-    state().afterGrade = null;
-    state().notice = "";
-    state().termPopup = null;
-    state().quiz = null;
-    state().quizNext = null;
-    state().termSession = freshSession();
+  function openTerms(options) {
+    options = options || {};
+    var s = state();
+    s.notice = "";
+    s.termPopup = null;
+    if (options.keepQuiz) {
+      s.termSession = freshSession();
+      s.termSession.returnScreen = options.returnScreen || "";
+      app.setScreen("terms");
+      return;
+    }
+    s.afterGrade = null;
+    s.quiz = null;
+    s.quizNext = null;
+    s.termSession = freshSession();
     app.setScreen("terms");
   }
 
