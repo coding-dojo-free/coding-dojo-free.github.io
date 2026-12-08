@@ -281,7 +281,7 @@
       return [ui.resultPanel({
         title: "調査おわり", kind: "quiet",
         scores: [["正解", current.correct], ["解答", current.answered], ["経験値 +", state().xpGained]],
-        actions: [ui.button("辞書へ戻る", "main", backToList, { id: "to-list" }), ui.button("ホームへ", "sub", app.goStart)]
+        actions: [ui.button("辞書へもどる", "main", backToList, { id: "to-list" }), ui.button("ホームへ", "sub", app.goStart)]
       })];
     }
     if (current.phase === "play" && quiz) {
@@ -294,7 +294,7 @@
           ui.button("もういちど解く", "sub", app.retryQuiz, { id: "retry-button" })
         ]));
       }
-      nodes.push(h("div", { className: "acts low" }, [ui.button("辞書へ戻る", "sub small", backToList)]));
+      nodes.push(h("div", { className: "acts low" }, [ui.button("辞書へもどる", "sub small", backToList)]));
       return nodes;
     }
     var term = termByName(current.name);
@@ -304,7 +304,8 @@
     if (term) body.push(h("div", { id: "term-entry" }, [entry(term)]));
     else if (!hits) body.push(h("div", { className: "ui-panel entry" }, [h("h2", { text: "辞書" }), h("p", { text: "一覧から言葉を選ぶと、説明と、その言葉を使う問題が出る" })]));
     body.push(h("div", { id: "dict-hits" }, hits ? [hits] : []));
-    var back = current.returnScreen ? ui.button("もどる", "sub small", function () {
+    var backNames = { training: "トレーニング", battle: "対戦", story: "ストーリー", simple: "シンプル", book: "参考書", start: "ホーム" };
+    var back = current.returnScreen ? ui.button((backNames[current.returnScreen] || "前の画面") + "へもどる", "sub small", function () {
       var screen = session().returnScreen;
       session().returnScreen = "";
       app.setScreen(screen);

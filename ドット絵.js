@@ -92,5 +92,41 @@
     return canvas;
   }
 
-  window.StudyDots = { draw: draw, hero: hero, master: master, beltOf: beltOf, rankColor: rankColor };
+  var MOOD_ROWS = {
+    normal: ["..KSSKSSSSKSSK..", "..KSSKSSSSKSSK..", "..KRSSSSSSSSRK.."],
+    happy: ["..KSSSSSSSSSSK..", "..KSKKSSSSKKSK..", "..KSSRRRRRRSSK.."],
+    lose: ["..KKSSSSSSSSKK..", "..KSSSKKKSSSSK..", "..KRRSSSSSSRRK.."],
+    worry: ["..KSKSSSSSSKSK..", "..KSSKSSSSKSSK..", "..KSSKKKKKKSSK.."]
+  };
+  var MOUTH = "#FF9EAE";
+
+  function withMood(rows, mood) {
+    var faceRows = MOOD_ROWS[mood] || MOOD_ROWS.normal;
+    var next = rows.slice();
+    next[5] = faceRows[0];
+    next[6] = faceRows[1];
+    next[7] = faceRows[2];
+    return next;
+  }
+
+  function face(kind, mood, rankOrLevel) {
+    var name = mood === "win" ? "happy" : mood;
+    if (kind === "me" || kind === "hero") {
+      var belt = typeof rankOrLevel === "string" ? rankColor(rankOrLevel) : beltOf(rankOrLevel || 1)[1];
+      return draw(withMood(HERO, name), Object.assign({}, HERO_COLORS, { O: belt, R: MOUTH }));
+    }
+    var colors = Object.assign({}, SHIHAN_BASE, { R: MOUTH });
+    var rows = SHIHAN;
+    if (kind === "minarai") {
+      rows = HERO;
+      colors = Object.assign({}, HERO_COLORS, { B: "#FFE14A", H: "#C4783A", R: MOUTH });
+    } else if (kind === "shihandai") {
+      colors = Object.assign(colors, PALETTES.plum);
+    } else {
+      colors = Object.assign(colors, PALETTES.gold);
+    }
+    return draw(withMood(rows, name), colors);
+  }
+
+  window.StudyDots = { draw: draw, hero: hero, master: master, face: face, beltOf: beltOf, rankColor: rankColor };
 })();

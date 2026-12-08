@@ -57,6 +57,24 @@
     return node;
   }
 
+  function fill(node, lines, names) {
+    (lines || []).forEach(function (line) {
+      app.appendWithTerms(node, line || "", names || []);
+    });
+    return node;
+  }
+
+  function paragraph(lines, names) {
+    var list = Array.isArray(lines) ? lines : [lines];
+    return fill(h("p", {}), list, names);
+  }
+
+  function bullets(lines, names) {
+    return h("ul", { className: "book-list" }, (lines || []).map(function (line) {
+      return fill(h("li", {}), [line], names);
+    }));
+  }
+
   function wordsOf(section) {
     return (section.words || []).map(function (word) { return word.name; });
   }
@@ -142,7 +160,7 @@
 
   function figureNodes(fig) {
     if (!fig) return [];
-    var nodes = [h("h3", { className: "book-h", text: "図" })];
+    var nodes = [];
     if (fig.caption) nodes.push(prose(fig.caption, []));
     if (fig.kind === "table") {
       var table = h("table", { className: "book-table" });
@@ -153,6 +171,23 @@
       });
       table.appendChild(tbody);
       nodes.push(table);
+    } else if (fig.kind === "compare") {
+      nodes.push(h("div", { className: "book-compare" }, [
+        h("div", {}, [h("b", { text: fig.leftTitle || "よい例" })].concat((fig.left || []).map(function (line) { return h("p", { text: line }); }))),
+        h("div", {}, [h("b", { text: fig.rightTitle || "まずい例" })].concat((fig.right || []).map(function (line) { return h("p", { text: line }); })))
+      ]));
+    } else if (fig.kind === "stack") {
+      nodes.push(h("div", { className: "book-stack" }, (fig.layers || []).map(function (label) {
+        return h("div", { className: "book-layer", text: label });
+      })));
+    } else if (fig.kind === "seq") {
+      nodes.push(h("div", { className: "book-seq" }, (fig.rows || []).map(function (row) {
+        return h("div", { className: "book-seq-row" }, [
+          h("span", { text: row[0] || "" }),
+          h("i", { text: "→" }),
+          h("span", { text: row[1] || "" })
+        ]);
+      })));
     } else {
       var flow = h("div", { className: "book-flow" });
       (fig.boxes || []).forEach(function (label, index) {
@@ -162,6 +197,11 @@
       nodes.push(flow);
     }
     return nodes;
+  }
+
+  function figuresOf(section) {
+    if (Array.isArray(section.figures) && section.figures.length) return section.figures;
+    return section.figure ? [section.figure] : [];
   }
 
   function viewSection() {
@@ -174,27 +214,26 @@
     list.forEach(function (entry, i) { if (entry.section.id === section.id) index = i; });
     var body = [
       h("p", { className: "book-kicker", text: item.chapter.title + "　" + (index + 1) + " / " + list.length }),
-      h("h2", { text: section.title || "" }),
-      h("h3", { className: "book-h", text: "この節でわかること" })
+      h("h2", { text: section.title || "" })
     ];
-    (section.goals || []).forEach(function (line) { body.push(prose(line, names)); });
+    if ((section.lead || []).length) {
+      body.push(h("h3", { className: "book-h", text: "ひとことで" }));
+      body.push(paragraph(section.lead, names));
+    }
+    body.push(h("h3", { className: "book-h", text: "この節でわかること" }));
+    body.push(bullets(section.goals, names));
     body.push(h("h3", { className: "book-h", text: "なぜ要るか" }));
-    (section.why || []).forEach(function (line) { body.push(prose(line, names)); });
+    (section.why || []).forEach(function (line) { body.push(paragraph(line, names)); });
     body.push(h("h3", { className: "book-h", text: "言葉" }));
-    (section.words || []).forEach(function (word) {
-      body.push(h("button", {
-        type: "button",
-        className: "term-inline",
-        text: word.name,
-        onClick: function () { app.openTerm(word.name); }
-      }));
-      body.push(prose(word.text, names));
-    });
+    (section.words || []).forEach(function (word) { body.push(prose(word.text, names)); });
     (section.mechanism || []).forEach(function (block) {
       body.push(h("h3", { className: "book-h", text: block.heading || "" }));
-      (block.paragraphs || []).forEach(function (line) { body.push(prose(line, names)); });
+      (block.paragraphs || []).forEach(function (line) { body.push(paragraph(line, names)); });
     });
-    figureNodes(section.figure).forEach(function (node) { body.push(node); });
+    figuresOf(section).forEach(function (fig) {
+      body.push(h("h3", { className: "book-h", text: "図" }));
+      figureNodes(fig).forEach(function (node) { body.push(node); });
+    });
     if ((section.analogy || []).length) {
       body.push(h("h3", { className: "book-h", text: "たとえるなら" }));
       section.analogy.forEach(function (line) { body.push(prose(line, names)); });
@@ -213,6 +252,10 @@
     });
     body.push(h("h3", { className: "book-h", text: "まとめ" }));
     (section.summary || []).forEach(function (line) { body.push(prose(line, names)); });
+    if ((section.keys || []).length) {
+      body.push(h("h3", { className: "book-h", text: "ここが問題に出る" }));
+      (section.keys || []).forEach(function (item) { body.push(prose(item.text || "", names)); });
+    }
     if (section.next) {
       body.push(h("h3", { className: "book-h", text: "次の節へ" }));
       body.push(prose(section.next, names));

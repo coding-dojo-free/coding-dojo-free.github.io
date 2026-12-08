@@ -329,7 +329,7 @@
       return false;
     });
     var nodes = [
-      h("button", { type: "button", className: "dict-back", onClick: function () { sound.play("tap"); current().detail = ""; renderResults(); } }, [document.createTextNode("結果へ戻る")])
+      h("button", { type: "button", className: "dict-back", onClick: function () { sound.play("tap"); current().detail = ""; renderResults(); } }, [document.createTextNode("結果へもどる")])
     ];
     if (!term) {
       nodes.push(h("p", { text: "用語集に、まだこの言葉はない。" }));

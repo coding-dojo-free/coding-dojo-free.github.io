@@ -245,15 +245,29 @@ button.badge.due:not(:disabled):active { transform: translateY(2px); }
 .correct-line b { font-weight: 900; }
 .explain { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 button.more { align-self: flex-start; min-height: 44px; border: 0; background: none; font-weight: 900; text-decoration: underline; }
-.term-inline { display: inline-block; min-height: 44px; margin: -10px 4px -10px 0; padding: 6px 2px; border: 0; background: none; font-weight: 900; text-decoration: underline; text-decoration-color: var(--accent-m); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.term-inline { display: inline; min-height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-weight: 900; color: inherit; text-decoration: underline; text-decoration-color: var(--accent-m); text-decoration-thickness: 3px; text-underline-offset: 3px; vertical-align: baseline; }
 .hint-line { margin: 0; font-weight: 700; font-size: 16px; line-height: 1.45; }
 #hint-button { align-self: flex-start; }
 .story-scroll h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.35; }
 .scroll-kicker { font-weight: 900; }
 .scroll-h { margin: 14px 0 4px; font-size: 16px; }
 .scroll-point { margin: 0 0 12px; padding: 8px 12px; border: 3px solid var(--line); border-radius: 12px; background: var(--accent-y); font-weight: 900; line-height: 1.45; }
-.book-kicker { margin: 0 0 6px; font-weight: 900; }
-.book-h { margin: 14px 0 6px; font-size: 18px; line-height: 1.35; }
+.story-scroll p { margin: 0 0 12px; line-height: 1.75; }
+.book-kicker { margin: 0 0 8px; font-weight: 900; }
+.book-h { margin: 20px 0 8px; font-size: 18px; line-height: 1.35; }
+.book-list { margin: 0 0 12px; padding-left: 1.4em; }
+.book-list li { margin: 0 0 6px; line-height: 1.75; }
+.book-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.book-compare > div { border: 3px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--white); }
+.book-compare b { display: block; margin: 0 0 6px; }
+.book-compare p { margin: 0 0 6px; }
+.book-stack { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; }
+.book-layer { border: 3px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--accent-y); font-weight: 900; text-align: center; }
+.book-seq { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.book-seq-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
+.book-seq-row span { border: 3px solid var(--line); border-radius: 12px; padding: 6px 8px; background: var(--white); font-weight: 900; }
+.book-seq-row i { font-style: normal; font-weight: 900; }
+.battle .face .dot, .foe-btn .face .dot { width: 100%; height: 100%; display: block; }
 .book-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
 .book-box { padding: 6px 10px; border: 3px solid var(--line); border-radius: 12px; background: var(--accent-y); font-weight: 900; }
 .book-arrow { font-weight: 900; }
@@ -893,6 +907,7 @@ br.phone-only { display: none; }
   #dictionary { padding: 0; }
   .dict-panel { width: 100%; height: 100%; max-height: none; border-radius: 0; border-width: 0; box-shadow: none; }
   .dict-row, .dict-solve { min-height: 48px; }
+  .book-compare { grid-template-columns: 1fr; }
 }
 
 #update-banner {

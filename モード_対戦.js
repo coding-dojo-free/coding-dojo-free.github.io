@@ -469,7 +469,11 @@
     var battle = state().battle;
     if (!D || D.moods[who] === name && !ms) return;
     D.moods[who] = name;
-    D.faces[who].forEach(function (node) { node.replaceChildren(fx.face(who === "me" ? "me" : battle.opponent, name)); });
+    D.faces[who].forEach(function (node) {
+      var kind = who === "me" ? "me" : battle.opponent;
+      var canvas = window.StudyDots ? StudyDots.face(kind, name, who === "me" ? app.rankName() : "") : fx.face(kind, name);
+      node.replaceChildren(canvas);
+    });
     if (name === "happy" || name === "win") D.faces[who].forEach(function (node) { fx.move(node, [{ transform: "none" }, { transform: "translateY(-10%)" }, { transform: "none" }], 320); });
     if (ms) at(ms, function () { if (battle.phase === "play" && D.moods[who] === name) mood(who, usual(who)); });
   }
@@ -769,7 +773,7 @@
       h("div", { className: "foes" }, Object.keys(OPPONENTS).map(function (id) {
         var one = OPPONENTS[id];
         var node = h("button", { type: "button", className: "ui-btn foe-btn" + (state().save.opponents.last === id ? " chosen" : ""), id: "foe-" + id, "data-foe": id, onClick: function () { sound.play("go"); startAgainst(id); } }, [
-          h("span", { className: "face f-foe" }, [fx.face(id, "normal")]),
+          h("span", { className: "face f-foe" }, [window.StudyDots ? StudyDots.face(id, "normal") : fx.face(id, "normal")]),
           h("span", { className: "foe-text" }, [
             h("strong", { text: one.name }),
             h("span", { className: "level", text: one.level + (state().save.opponents.last === id ? "・前回の相手" : "") }),
