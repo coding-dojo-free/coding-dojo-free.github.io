@@ -304,7 +304,7 @@ window.QUESTION_BANK.add({
       "tags": [
         "用語"
       ],
-      "prompt": "頼む前に、入力と答えの例をいくつか見せます。このやり方の名前はどれですか?",
+      "prompt": "頼む前に、入力と答えの例をいくつか見せる。このやり方の名前はどれ?",
       "choices": [
         "フューショット(例を見せる頼み方)",
         "会話の記憶を、空にして頼む",
@@ -312,13 +312,13 @@ window.QUESTION_BANK.add({
         "知識の時点を、今日に変える"
       ],
       "answer": 0,
-      "explain": "答えの例を少し見せると、正確さと形の揃いが良くなります。記憶を消したり、揺れを0にしたりする操作ではありません。",
+      "explain": "答えの例を少し見せると、正確さと形の揃いが良くなる。記憶を消したり、揺れを0にしたりする操作ではない。",
       "wrongReasons": {
-        "1": "例を見せる、ではなく、記憶を空にすると例も消えます。",
-        "2": "例を見せる、ではなく、揺れを0にしても形の見本にはなりません。",
-        "3": "例を見せる、ではなく、知識の時点を動かしても見本は増えません。"
+        "1": "記憶を空にすると例も消える。",
+        "2": "揺れを0にしても形の見本にはならない。",
+        "3": "知識の時点を動かしても見本は増えない。"
       },
-      "hint": "数字の設定ではなく、見本を渡すやり方の名前です。",
+      "hint": "見本を渡すやり方の名前だ。",
       "terms": [
         "フューショット"
       ],
@@ -332,7 +332,7 @@ window.QUESTION_BANK.add({
       "tags": [
         "用語"
       ],
-      "prompt": "ボタンの文字が写った画像を、AI に読ませたいです。画像について合う説明はどれですか?",
+      "prompt": "ボタンの文字が写った画像を、AI に読ませたい。画像について合う説明はどれ?",
       "choices": [
         "文字しか読めず、画像は送れない",
         "画像は読めるが、画像は作れない",
@@ -340,13 +340,13 @@ window.QUESTION_BANK.add({
         "音声を新しく作って聞かせる"
       ],
       "answer": 1,
-      "explain": "渡した画像の中の文字は読めます。同じ仕組みで、画像を作ったり直したりはできません。",
+      "explain": "渡した画像の中の文字は読める。同じ仕組みで、画像を作ったり直したりはできない。",
       "wrongReasons": {
-        "0": "送れない、ではなく、画像を渡して中の文字を読ませられます。",
-        "2": "読ませる、ではなく、画像を直すことはできません。",
-        "3": "画像を読む話で、音声を新しく作る機能ではありません。"
+        "0": "画像を渡して中の文字を読ませられる。",
+        "2": "画像を直すことはできない。",
+        "3": "画像を読む話で、音声を新しく作る機能ではない。"
       },
-      "hint": "写真を見て文字を読むことと、新しい絵を描くことは別です。",
+      "hint": "写真を見て文字を読むことと、新しい絵を描くことは別だ。",
       "terms": [
         "マルチモーダル"
       ],
@@ -360,7 +360,7 @@ window.QUESTION_BANK.add({
       "tags": [
         "用語"
       ],
-      "prompt": "長いメニュー資料を読ませて、質問に答えさせます。資料の使い方はどれですか?",
+      "prompt": "長いメニュー資料を読ませて、質問に答えさせる。資料の使い方はどれ?",
       "choices": [
         "資料の文を土台にし、場所も示す",
         "資料が無くても、記憶だけで答える",
@@ -368,13 +368,13 @@ window.QUESTION_BANK.add({
         "URLだけ書いて、本文は読まない"
       ],
       "answer": 0,
-      "explain": "答えの土台は、渡した資料から抜いた文です。どこに書いてあったかを示すと、作り話に気づきやすいです。",
+      "explain": "答えの土台は、渡した資料から抜いた文だ。どこに書いてあったかを示すと、作り話に気づきやすい。",
       "wrongReasons": {
-        "1": "渡した文が土台、ではなく、記憶だけだと資料に沿いません。",
-        "2": "抜いた文を示す、ではなく、要約だけだと元の文が残りません。",
-        "3": "本文で確かめる、ではなく、URLだけでは中身が分かりません。"
+        "1": "記憶だけだと資料に沿わない。",
+        "2": "要約だけだと元の文が残らない。",
+        "3": "URLだけでは中身が分からない。"
       },
-      "hint": "長い資料では、答えの根拠がどこにあったかを残します。",
+      "hint": "長い資料では、答えの根拠がどこにあったかを残す。",
       "terms": [
         "グラウンディング"
       ],
@@ -386,7 +386,7 @@ window.QUESTION_BANK.add({
       "type": "predict",
       "level": 1,
       "tags": [],
-      "prompt": "メニュー資料に無い質問をしました。無いときは不確かだと書いてよい、と頼んであります。合う返事はどれですか?",
+      "prompt": "メニュー資料に無い質問をした。無いときは不確かだと書いてよい、と頼んである。合う返事はどれ?",
       "choices": [
         "無い料金を、それらしい数字で埋める",
         "指示どおり、分かりません、と書く",
@@ -394,13 +394,13 @@ window.QUESTION_BANK.add({
         "資料の日付を、今日に書き換える"
       ],
       "answer": 1,
-      "explain": "分からないと答えてよい、と先に言うと、偽の情報が減ります。資料に無い質問では、数字を作らず不確かだと認めます。",
+      "explain": "分からないと答えてよい、と先に言うと、偽の情報が減る。資料に無い質問では、数字を作らず不確かだと認める。",
       "wrongReasons": {
-        "0": "認める、ではなく、無い料金を埋めるのは頼んだことと違います。",
-        "2": "確かめる、ではなく、開かないURLを本物のように書くのは偽です。",
-        "3": "資料に沿う、ではなく、日付を今日にするのは資料と違います。"
+        "0": "無い料金を埋めるのは頼んだことと違う。",
+        "2": "開かないURLを本物のように書くのは偽だ。",
+        "3": "日付を今日にするのは資料と違う。"
       },
-      "hint": "資料に書いていないことを、それらしい数字で埋めない返事を選びます。",
+      "hint": "資料に書いていないことを、それらしい数字で埋めない返事を選ぶ。",
       "terms": [
         "グラウンディング",
         "ハルシネーション"
@@ -782,7 +782,7 @@ window.QUESTION_BANK.add({
       "type": "predict",
       "level": 3,
       "tags": [],
-      "prompt": "このあとの order.count はいくつ? このPCの node では、出した瞬間の表示は { count: 1 } で、その後の count は 5 だった。",
+      "prompt": "このあとの order.count はいくつ?このPCの node では、出した瞬間の表示は { count: 1 } で、\nその後の count は 5 だった。",
       "code": "const order = { count: 1 }\nconsole.log(order)\norder.count = 5",
       "choices": [
         "1 のまま。ログがコピーを作る",
@@ -917,7 +917,7 @@ window.QUESTION_BANK.add({
       "prompt": "公開前のコードだ。お客さんの電話番号がログに残る行はどれ?",
       "code": "function sendReceipt(customerPhone) {\n  const total = 800\n  console.log(\"receipt\", total)\n  console.log(customerPhone)\n  return total\n}",
       "answer": 3,
-      "explain": "customerPhone を console.log すると、お客さんの電話番号が Console に残る。公開前に、そのログは外す。",
+      "explain": "customerPhone を console.log すると、\nお客さんの電話番号が Console に残る。公開前に、そのログは外す。",
       "wrongReasons": {
         "0": "関数の始まり。電話番号は出していない。",
         "1": "合計の金額。お客さんの電話番号ではない。",
@@ -1114,7 +1114,7 @@ window.QUESTION_BANK.add({
         "画面の幅だけを 375 にする"
       ],
       "answer": 0,
-      "explain": "Disable cache をオンにすると、開発者ツールはブラウザのキャッシュを使わない。初めて来た人に近くなる。",
+      "explain": "Disable cache をオンにすると、\n開発者ツールはブラウザのキャッシュを使わない。初めて来た人に近くなる。",
       "wrongReasons": {
         "1": "サーバーのファイルは消えない。読み込みにキャッシュを使わない。",
         "2": "ページ移動のあとにログを残すのは、Console の Preserve log。",
@@ -1142,7 +1142,7 @@ window.QUESTION_BANK.add({
         "Application の保存データの欄"
       ],
       "answer": 3,
-      "explain": "localStorage は、Application の Storage から Local Storage を開いて見る。キーと値を消すこともできる。",
+      "explain": "localStorage は、\nApplication の Storage から Local Storage を\n開いて見る。キーと値を消すこともできる。",
       "wrongReasons": {
         "0": "Console はログとエラー。保存したキーの一覧ではない。",
         "1": "Network は通信と番号。保存データの中身は出ない。",
@@ -1317,7 +1317,7 @@ window.QUESTION_BANK.add({
       "type": "predict",
       "level": 2,
       "tags": [],
-      "prompt": "条件 i === 99 のブレークポイントで止まったとき、items[i] はいくつ?",
+      "prompt": "条件 i === 99 のブレークポイントで止まったとき、\nitems[i] はいくつ?",
       "code": "const items = []\nfor (let i = 0; i < 100; i++) items.push(i * 10)\n// 条件 i === 99 で止まる",
       "choices": [
         "990",
@@ -1407,7 +1407,7 @@ window.QUESTION_BANK.add({
         "画面の幅を 1 にする"
       ],
       "answer": 0,
-      "explain": "ソースマップがあると、まとめたり短くしたりしたあとも、Sources では元のファイルを見られる。開発環境で同じ操作を再現する手もある。",
+      "explain": "ソースマップがあると、まとめたり短くしたりしたあとも、\nSources では元のファイルを見られる。開発環境で同じ操作を再現する手もある。",
       "wrongReasons": {
         "1": "本番のまとめた1行を直接直すと、次の反映で戻る。元のファイル側を見る。",
         "2": "ログを消しても、元のファイルの場所は分からない。",
@@ -1453,7 +1453,7 @@ window.QUESTION_BANK.add({
       "tags": [
         "コードレビュー"
       ],
-      "prompt": "1000円の10%込みを確かめるテストだ。期待する値の方が間違っている行はどれ? この計算は 1100 だった。",
+      "prompt": "1000円の10%込みを確かめるテストだ。期待する値の方が間違っている行はどれ?この計算は 1100 だった。",
       "code": "function taxIn(price) {\n  return price + price * 0.1\n}\nconst got = taxIn(1000)\nif (got !== 1080) throw new Error(\"tax\")",
       "answer": 4,
       "explain": "1000円の10%は 100 で、込みは 1100。1080 と比べている行が、期待する値の方を外している。",
@@ -1476,7 +1476,7 @@ window.QUESTION_BANK.add({
       "tags": [
         "コードレビュー"
       ],
-      "prompt": "5人以上は団体、という判定だ。5人で団体にならない原因の行はどれ? この式は 5 のとき false だった。",
+      "prompt": "5人以上は団体、という判定だ。5人で団体にならない原因の行はどれ?この式は 5 のとき false だった。",
       "code": "function isGroup(n) {\n  if (n > 5) return true\n  return false\n}\nconsole.log(isGroup(5))",
       "answer": 1,
       "explain": "5人以上は、5人を含む。n > 5 は 5 のとき false なので、この比較が端から外れている。",
@@ -1500,10 +1500,10 @@ window.QUESTION_BANK.add({
         "エラー",
         "コードレビュー"
       ],
-      "prompt": "今日は通っても、別の日には落ちるテストだ。日付に依存している行はどれ? このPCの今日は 2026-11-30 だった。",
+      "prompt": "今日は通っても、別の日には落ちるテストだ。日付に依存している行はどれ?このPCの今日は 2026-11-30 だった。",
       "code": "function todayLabel() {\n  return new Date().toISOString().slice(0, 10)\n}\nif (todayLabel() !== \"2026-11-30\") throw new Error(\"date\")",
       "answer": 1,
-      "explain": "new Date() はそのときの日付を返す。このPCでは 2026-11-30 だったので、別の日には同じ比較が合わなくなる。",
+      "explain": "new Date() はそのときの日付を返す。このPCでは 2026-11-30 だったので、\n別の日には同じ比較が合わなくなる。",
       "wrongReasons": {
         "0": "関数の始まり。日付を読んでいるのは次の行。",
         "2": "関数の終わり。",
@@ -1553,7 +1553,7 @@ window.QUESTION_BANK.add({
       "type": "order",
       "level": 2,
       "tags": [],
-      "prompt": "書いた色がボタンに出ない。Elements の Styles で、打ち消し線から勝っている指定を直す順にタップし、強い指定を全部に足す行は残そう。",
+      "prompt": "書いた色がボタンに出ない。Elements の Styles で、\n打ち消し線から勝っている指定を直す順にタップし、強い指定を全部に足す行は残そう。",
       "code": "",
       "lines": [
         "要素を右クリックして、Inspect でその要素を選ぶ",
@@ -1629,7 +1629,7 @@ window.QUESTION_BANK.add({
           "いまの関数の残りを実行し、呼び出し元で止まる"
         ]
       ],
-      "explain": "Resume は次の停止まで進む。Step over は中に入らず、Step into は中に入り、Step out は呼び出し元へ戻る。",
+      "explain": "Resume は次の停止まで進む。Step over は中に入らず、Step into は中に入り、\nStep out は呼び出し元へ戻る。",
       "wrongReasons": {},
       "terms": [
         "ステップ実行",
@@ -1727,7 +1727,7 @@ window.QUESTION_BANK.add({
       "tags": [],
       "prompt": "このとき、0歳から12歳は子ども料金、13歳から大人料金だ。同じ結果の範囲から、試す代表を選ぶならどれ?",
       "code": "",
-      "explain": "0歳から12歳は子ども、13歳からは大人、と同じ結果の範囲に分け、各範囲から代表を1つ試す。6歳は子ども側、20歳は大人側。",
+      "explain": "0歳から12歳は子ども、13歳からは大人、\nと同じ結果の範囲に分け、各範囲から代表を1つ試す。6歳は子ども側、20歳は大人側。",
       "wrongReasons": {
         "1": "同じ範囲の年齢を全部試さなくても、その範囲の代表で足りる、という分け方。",
         "2": "大人側だけでは、子ども料金の範囲が未確認のまま。",
@@ -1754,10 +1754,10 @@ window.QUESTION_BANK.add({
       ],
       "prompt": "expect や assert は、テストの中で何をするか?",
       "code": "expect(1080).toBe(1100)",
-      "explain": "expect や assert は、実際の値と期待する結果が違うとテストを失敗させる。このPCでは expect(1080).toBe(1100) が失敗した。",
+      "explain": "expect や assert は、\n実際の値と期待する結果が違うとテストを失敗させる。このPCでは expect(1080).toBe(1100) が失敗した。",
       "wrongReasons": {
         "0": "ファイル名を変えても、値の一致は見ていない。",
-        "1": "なる。",
+        "1": "期待する値を結果に合わせると、失敗の確認が消える。",
         "2": "色を変える操作は、値を比べる確認ではない。"
       },
       "terms": [
@@ -1780,9 +1780,9 @@ window.QUESTION_BANK.add({
       "tags": [
         "エラー"
       ],
-      "prompt": "この表示で、期待する値はどちらか? このPCの Vitest 4.1.12 で expect(1080).toBe(1100) を実行した。",
+      "prompt": "この表示で、期待する値はどちらか?このPCの Vitest 4.1.12 で\nexpect(1080).toBe(1100) を実行した。",
       "code": "AssertionError: expected 1080 to be 1100 // Object.is equality\n\n- Expected\n+ Received\n\n- 1100\n+ 1080",
-      "explain": "このPCの Vitest 4.1.12 は、toBe に渡した 1100 を Expected、実際の 1080 を Received と出した。1行目は、1080 が 1100 であるべきだった、という意味。",
+      "explain": "このPCの Vitest 4.1.12 は、\ntoBe に渡した 1100 を Expected、\n実際の 1080 を Received と出した。1行目は、1080 が 1100 であるべきだった、という意味。",
       "wrongReasons": {
         "0": "1080 は Received、つまり実際の値。Expected の行は 1100。",
         "2": "計算結果として出たのは 1080。1100 は toBe に渡した期待する値。",
@@ -1810,7 +1810,7 @@ window.QUESTION_BANK.add({
       ],
       "prompt": "テストを通してと頼んだら、AI が期待する値を書き換えた。1000円の10%込みは 1100 だ。差分のどこを直させるか?",
       "code": "function taxIn(price) {\n  return price + price * 0.08\n}\n- expect(taxIn(1000)).toBe(1100)\n+ expect(taxIn(1000)).toBe(1080)",
-      "explain": "1000円の10%込みは 1100。この差分は期待する値を 1080 に変えて通しているので、直すのは 0.08 の計算。",
+      "explain": "1000円の10%込みは 1100。この差分は期待する値を 1080 に変えて通しているので、\n直すのは 0.08 の計算。",
       "wrongReasons": {
         "0": "通っても、10%込みの 1100 とは違う値に期待を合わせただけ。",
         "1": "1080 は 8%を足した実際の値。期待する 1100 の方を動かしている。",
@@ -1887,7 +1887,7 @@ window.QUESTION_BANK.add({
       "type": "choice",
       "level": 1,
       "tags": [],
-      "prompt": "不具合を直すための新しいテストは、直す前にどうすか?",
+      "prompt": "不具合を直すための新しいテストは、直す前にどうするか?",
       "code": "",
       "explain": "直す前に落ちないテストは、その不具合を見つけていないことがある。落ちることを見てからコードを直し、そのあと通るか見る。",
       "wrongReasons": {
@@ -1913,9 +1913,9 @@ window.QUESTION_BANK.add({
       "type": "predict",
       "level": 1,
       "tags": [],
-      "prompt": "この最終行で、通ったテストは何本? このPCの pytest 8.4.2 の出力だ。",
+      "prompt": "この最終行で、通ったテストは何本?このPCの pytest 8.4.2 の出力だ。",
       "code": "1 failed, 2 passed in 0.01s",
-      "explain": "このPCの pytest 8.4.2 は、最後に 1 failed, 2 passed と出した。passed が通った数で、ここでは 2本。",
+      "explain": "このPCの pytest 8.4.2 は、\n最後に 1 failed, 2 passed と出した。passed が通った数で、ここでは 2本。",
       "wrongReasons": {
         "0": "passed が 0 ではない。2 passed と出ている。",
         "1": "1 は failed の数。通った数は passed の 2。",
@@ -1938,7 +1938,7 @@ window.QUESTION_BANK.add({
       "type": "predict",
       "level": 2,
       "tags": [],
-      "prompt": "4、5、6 をこの順に入れると、戻り値はどうなるか? このPCでは 一般、団体、団体 だった。",
+      "prompt": "4、5、6 をこの順に入れると、戻り値はどうなるか?このPCでは 一般、団体、団体 だった。",
       "code": "function label(n) {\n  return n >= 5 ? \"団体\" : \"一般\"\n}",
       "explain": "5以上は団体。このPCでは 4 が一般、5 と 6 が団体。",
       "wrongReasons": {
@@ -1967,7 +1967,7 @@ window.QUESTION_BANK.add({
       ],
       "prompt": "小数のテストは、このPCの Vitest 4.1.12 でどうなったか?",
       "code": "expect(0.1 + 0.2).toBe(0.3)",
-      "explain": "このPCでは 0.1 + 0.2 は 0.30000000000000004 になり、toBe は同一かどうかで落とした。小数の近さは toBeCloseTo で確かめ、そのテストは通った。",
+      "explain": "このPCでは 0.1 + 0.2 は\n0.30000000000000004 になり、\ntoBe は同一かどうかで落とした。小数の近さは toBeCloseTo で確かめ、そのテストは通った。",
       "wrongReasons": {
         "0": "合計は 0.3 と同一ではない。toBe(0.3) は落ちた。",
         "1": "差があると toBe は落とす。Received は 0.30000000000000004。",
@@ -1994,7 +1994,7 @@ window.QUESTION_BANK.add({
       ],
       "prompt": "calc.js のままテストを走らせたら、ファイルが見つからないと出た。次に何をするか?",
       "code": "No test files found, exiting with code 1\ninclude: **/*.{test,spec}.?(c|m)[jt]s?(x)\nexclude:  **/node_modules/**, **/.git/**",
-      "explain": "No test files found は、探す名前のファイルが無い、という意味だ。calc.test.js のように include に合う名前にする。",
+      "explain": "No test files found は、\n探す名前のファイルが無い、という意味だ。calc.test.js のように include に合う名前にする。",
       "wrongReasons": {
         "0": "入れ直しても、calc.js という名前は include に合わない。",
         "2": "中身を空にしても、ファイル名が合わなければ見つからない。",
@@ -2049,7 +2049,7 @@ window.QUESTION_BANK.add({
       ],
       "prompt": "npm test が、その名前の作業は無い、と止めた。次に何をするか?",
       "code": "npm error Missing script: \"test\"",
-      "explain": "Missing script は、package.json にその名前の作業が無い、という意味だ。npm test は、scripts の test を実行する。",
+      "explain": "Missing script は、\npackage.json にその名前の作業が無い、という意味だ。npm test は、scripts の test を実行する。",
       "wrongReasons": {
         "0": "Node を消しても、scripts に test が無いことは変わらない。",
         "1": "npm tests は、無い名前の代わりにはならない。",
@@ -2074,7 +2074,7 @@ window.QUESTION_BANK.add({
       "tags": [
         "コードレビュー"
       ],
-      "prompt": "税込のテストだ。何も確かめていない行はどれ? このPCでは、expect だけで toBe が無くても通った。",
+      "prompt": "税込のテストだ。何も確かめていない行はどれ?このPCでは、expect だけで toBe が無くても通った。",
       "code": "import { expect, test } from \"vitest\"\ntest(\"税込\", () => {\n  const result = 1000 + 80\n  expect(result)\n})",
       "explain": "値を toBe などで比べていないので、1080 かどうかは見ていない。このPCでは、このテストはそのまま通った。",
       "wrongReasons": {
@@ -2122,7 +2122,7 @@ window.QUESTION_BANK.add({
         "エラー",
         "コードレビュー"
       ],
-      "prompt": "壊れた入力ではエラーになるべきテストだ。エラーが出なくても通ってしまう行はどれ? このPCでは、長さが 1 なら通った。",
+      "prompt": "壊れた入力ではエラーになるべきテストだ。エラーが出なくても通ってしまう行はどれ?このPCでは、長さが 1 なら通った。",
       "code": "test(\"壊れたJSON\", () => {\n  const text = \"{\"\n  const result = parseMenu(text)\n  expect(result).toBe(1)\n})",
       "explain": "長さが 1 なら通るだけで、エラーが出たことは見ていない。エラーになること自体は toThrow で確かめる。",
       "wrongReasons": {
@@ -2144,7 +2144,7 @@ window.QUESTION_BANK.add({
       "tags": [],
       "prompt": "package.json に書いたテストを走らせるコマンドだ。空いているところを書いてみよう。",
       "code": "npm ____",
-      "explain": "npm test は、package.json の scripts にある test を実行する。このPCでは、test が無いと npm error Missing script: \"test\" と出た。",
+      "explain": "npm test は、\npackage.json の scripts にある test を実行する。このPCでは、\ntest が無いと\nnpm error Missing script: \"test\" と出た。",
       "wrongReasons": {},
       "terms": [
         "テストケース"
@@ -2161,7 +2161,7 @@ window.QUESTION_BANK.add({
       "tags": [],
       "prompt": "Vitest で、数値が等しいかを確かめるメソッドだ。空いているところを書いてみよう。",
       "code": "expect(total).____(1100)",
-      "explain": "このPCでは expect(1100).toBe(1100) も expect(1100).toEqual(1100) も通った。小数の 0.1 + 0.2 は toBe(0.3) では落ちた。",
+      "explain": "このPCでは\nexpect(1100).toBe(1100) も\nexpect(1100).toEqual(1100) も通った。小数の 0.1 + 0.2 は toBe(0.3) では落ちた。",
       "wrongReasons": {},
       "terms": [
         "アサーション"
@@ -2177,7 +2177,7 @@ window.QUESTION_BANK.add({
       "type": "order",
       "level": 2,
       "tags": [],
-      "prompt": "税込が 1080 になる不具合を、テストで直す順にタップし、落ちたテストを消す行は残そう。",
+      "prompt": "税込が 1080 になる不具合を、\nテストで直す順にタップし、落ちたテストを消す行は残そう。",
       "code": "",
       "explain": "先に落ちるテストを作り、計算を直してから通す。ほかのテストも流して、直した場所以外を見る。",
       "wrongReasons": {
@@ -2204,7 +2204,7 @@ window.QUESTION_BANK.add({
       "type": "order",
       "level": 3,
       "tags": [],
-      "prompt": "大きなページの不具合を、小さなファイルに絞ってから AI に渡す順にタップし、本番のページを直接書き換える行は残そう。",
+      "prompt": "大きなページの不具合を、小さなファイルに絞ってから AI に渡す順にタップし、\n本番のページを直接書き換える行は残そう。",
       "code": "",
       "explain": "関係ない部分を消したファイルで再現できたら、そのファイルを渡す。再現しなければ、消した部分を戻して、まだ残る範囲を探す。",
       "wrongReasons": {
@@ -2304,7 +2304,7 @@ window.QUESTION_BANK.add({
       "tags": [
         "用語"
       ],
-      "prompt": "値段の計算を直したあと、ほかの画面が壊れていないかの確認を AI に頼む文を書いてみよう。「回帰テスト」と「期待する結果」の両方を含めよう。",
+      "prompt": "値段の計算を直したあと、\nほかの画面が壊れていないかの確認を AI に頼む文を書いてみよう。「回帰テスト」と「期待する結果」の両方を含めよう。",
       "code": "",
       "explain": "直した場所以外を、前に通ったテストでもう一度確かめるのが回帰テスト。比べる値は、期待する結果として残しておく。",
       "wrongReasons": {},

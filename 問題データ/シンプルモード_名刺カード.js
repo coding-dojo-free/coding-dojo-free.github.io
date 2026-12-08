@@ -83,7 +83,7 @@ window.SIMPLE_MODE.add({
         type: "choice",
         level: 1,
         tags: [],
-        prompt: "名刺の文字を、茶色に変える指定はどれ?",
+        prompt: "名刺の文字を、茶色に変える指定はどれ?ここで見よう。",
         choices: ["background で文字色を決める", "width で文字色を決める", "margin で文字色を決める", "color で文字色を決める"],
         answer: 3,
         explain: "文字の色は color だ。background は後ろの色だ。",
@@ -118,7 +118,7 @@ window.SIMPLE_MODE.add({
       },
       add: { html: "", css: ".photo{border-radius:16px;}", js: "" },
       finalCheck: {
-        prompt: "確認だ。class が photo の角を 16px で丸くする CSS を1行で書いてみよう。",
+        prompt: "確認だ。class が photo の角を 16px で\n丸くする CSS を1行で書いてみよう。",
         accept: [".photo{border-radius:16px;}", ".photo{border-radius:16px}", ".photo { border-radius: 16px; }"]
       }
     },
