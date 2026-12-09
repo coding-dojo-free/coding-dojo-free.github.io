@@ -258,9 +258,18 @@
   function termPopup() {
     var name = state().termPopup.name;
     var term = window.QUESTION_BANK.terms.filter(function (item) { return item.name === name; })[0];
+    // 「タグ」のように意味が分かれた言葉は、名前のかっこを外して当たるものを全部出す
+    var same = term ? [] : window.QUESTION_BANK.terms.filter(function (item) {
+      return item.name.replace(/\(.*\)$/, "") === name;
+    });
     var body = [h("h2", { text: name })];
-    if (!term) body.push(h("p", { text: "用語集に、まだこの言葉はない。" }));
-    else body = body.concat(termDetail(term));
+    if (term) body = body.concat(termDetail(term));
+    else if (same.length) {
+      same.forEach(function (item) {
+        body.push(h("h3", { text: item.name }));
+        body = body.concat(termDetail(item));
+      });
+    } else body.push(h("p", { text: "用語集に、まだこの言葉はない。" }));
     body.push(button("閉じる", "main first-focus", function () {
       state().termPopup = null;
       paintOverlay();
@@ -273,7 +282,9 @@
       term.reading ? h("p", { className: "meta", text: term.reading + "　" + term.categoryName }) : null,
       h("p", { className: "term-short", text: term.short }),
       term.detail ? h("p", { text: term.detail }) : null,
-      term.example ? h("p", { text: "例: " + term.example }) : null
+      term.example ? h("p", { text: "例: " + term.example }) : null,
+      term.analogy ? h("p", { className: "term-analogy", text: "たとえ: " + term.analogy }) : null,
+      term.limit ? h("p", { className: "term-limit", text: term.limit }) : null
     ];
   }
 

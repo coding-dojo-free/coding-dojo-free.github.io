@@ -264,9 +264,11 @@
   function entry(term) {
     var similar = term.confusedWith || [];
     var count = questionsFor(term.name).length;
+    var lesson = app.views.book && app.views.book.lessonOf ? app.views.book.lessonOf(term.name) : null;
     return h("div", { className: "ui-panel entry" }, [
       h("h2", { text: term.name })
     ].concat(ui.termDetail(term), [
+      lesson ? ui.button(lesson.label, "sub", function () { app.views.book.openSection(lesson.id); }, { id: "lesson-" + lesson.id }) : null,
       similar.length ? h("p", { className: "extras" }, [document.createTextNode("まぎらわしい言葉: ")].concat(similar.map(function (name) {
         return h("button", { type: "button", className: "term-inline", text: name, onClick: function () { if (termByName(name)) choose(name); } });
       }))) : null,

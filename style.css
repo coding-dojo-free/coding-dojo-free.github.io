@@ -276,6 +276,50 @@ button.more { align-self: flex-start; min-height: 44px; border: 0; background: n
 .book-table th { background: var(--accent-y); }
 .book-miss { margin: 0 0 8px; }
 .book-read { font-weight: 900; }
+/* 作り直した参考書の節。古い節の見た目は変えない */
+.book-old { display: block; font-size: 13px; font-weight: 700; color: var(--ink-dim); }
+.book-title small { display: block; font-size: 16px; color: var(--ink-dim); }
+.book-card { margin: 0 0 14px; padding: 14px 14px 12px; border: 3px solid var(--line); border-radius: 16px; background: var(--white); font-size: 16px; }
+.book-card > p:last-child, .book-card > .book-list:last-child { margin-bottom: 0; }
+.book-tag { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border-radius: 99px; background: var(--ink); color: var(--white); font-size: 13px; font-weight: 900; }
+.book-card .book-h { margin: 14px 0 6px; font-size: 17px; }
+.book-card .book-h:first-of-type { margin-top: 2px; }
+.book-goal { font-size: 17px; font-weight: 900; }
+.book-point { margin: 0 0 12px; padding: 10px 12px; border: 3px solid var(--line); border-radius: 14px; background: var(--accent-y); font-weight: 900; line-height: 1.6; }
+.book-limit { padding: 8px 10px; border-left: 6px solid var(--accent-o); border-radius: 8px; background: var(--panel); }
+.book-gloss { font-size: .92em; color: var(--ink-dim); }
+.book-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.book-steps li { counter-increment: step; position: relative; margin: 0 0 8px; padding: 8px 10px 8px 46px; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); line-height: 1.6; }
+.book-steps li::before { content: counter(step); position: absolute; left: 10px; top: 8px; width: 26px; height: 26px; border: 2px solid var(--line); border-radius: 50%; background: var(--cpu); font-weight: 900; font-size: 14px; line-height: 22px; text-align: center; }
+.book-steps b { display: block; }
+.book-browser, .book-picture { margin: 4px 0; border: 3px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.book-browser-bar { padding: 4px 10px; border-bottom: 2px solid var(--line); background: #E9E1CF; font-size: 13px; font-weight: 700; }
+.book-frame { display: block; width: 100%; height: 170px; border: 0; background: #fff; }
+.book-picture-body { padding: 10px 12px; font-family: var(--code); font-size: 15px; }
+.book-picture-body p { margin: 0 0 4px; }
+.book-hint { font-size: 14px; color: var(--ink-dim); }
+.book-code { margin: 6px 0; padding: 8px 0; border-radius: 12px; background: #1E1638; color: var(--panel); overflow-x: auto; }
+.book-code-row { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); padding: 4px 12px 8px; border-bottom: 1px dashed rgba(255, 244, 220, .25); }
+.book-code-row:last-child { border-bottom: 0; }
+.book-ln { color: var(--cpu); font-family: var(--code); font-weight: 700; }
+.book-code-row code { font-family: var(--code); font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; color: #FFC2E6; }
+.book-yomi { grid-column: 2; margin-top: 4px; font-size: 15px; line-height: 1.6; color: #FFE9A8; }
+.book-sym td:first-child { white-space: nowrap; }
+.book-sym code { font-family: var(--code); font-weight: 700; }
+.book-answer { margin-top: 8px; padding: 10px 12px; border: 2px dashed var(--line); border-radius: 12px; background: var(--panel); }
+.book-answer-head { font-weight: 900; }
+.book-bad, .book-fix { margin: 6px 0; padding: 8px 10px; border-left: 6px solid var(--ng); border-radius: 8px; background: var(--panel); }
+.book-fix { border-left-color: var(--ok); }
+.book-bad p, .book-fix p { margin: 4px 0 0; }
+.book-bad-code { display: block; margin: 4px 0 0; font-family: var(--code); font-size: 15px; white-space: pre-wrap; }
+.book-words { display: grid; gap: 8px; margin: 0 0 4px; }
+.book-words > div { padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); line-height: 1.6; }
+.book-words .term-inline { display: block; }
+.book-master { margin: 0 0 12px; padding: 10px 12px; border: 3px solid var(--line); border-radius: 14px; background: var(--white); font-weight: 700; }
+.book-master p { margin: 0 0 4px; }
+.book-next { font-weight: 900; }
+.view.story .acts.book-nav { flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 8px; width: min(100%, 560px); }
+.view.story .acts.book-nav .ui-btn { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; font-size: 16px; }
 .scroll-miss { margin: 4px 0; }
 .lesson-terms { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .mode-btn.glow { outline: 4px solid var(--white); outline-offset: 2px; }

@@ -713,6 +713,8 @@
           detail: term.detail || "",
           confusedWith: Array.isArray(term.confusedWith) ? term.confusedWith.slice() : [],
           example: term.example || "",
+          analogy: typeof term.analogy === "string" ? term.analogy : "",
+          limit: typeof term.limit === "string" ? term.limit : "",
           aliases: Array.isArray(term.aliases) ? term.aliases.filter(function (alias) { return typeof alias === "string" && alias; }).slice() : [],
           category: data.category,
           categoryName: data.categoryName
@@ -825,6 +827,10 @@
           step();
         });
       });
+    });
+    // 参考書のファイルは問題を渡さないので、書き間違いの確かめはしない
+    (Array.isArray(window.BOOK_FILES) ? window.BOOK_FILES : []).forEach(function (name) {
+      chain = chain.then(function () { return loadScript("問題データ/" + name); });
     });
     return chain;
   }
