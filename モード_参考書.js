@@ -39,6 +39,11 @@
     var placed = {};
     (data().parts || []).forEach(function (part) {
       (part.chapters || []).forEach(function (chapter) {
+        newChapters().forEach(function (fresh) {
+          if (fresh.before !== chapter.id || placed[fresh.id]) return;
+          placed[fresh.id] = true;
+          list.push({ part: part, chapter: fresh, fresh: true });
+        });
         if (!gone[chapter.id]) list.push({ part: part, chapter: chapter, fresh: false });
         newChapters().forEach(function (fresh) {
           if (fresh.after !== chapter.id || placed[fresh.id]) return;
@@ -458,8 +463,11 @@
 
   function sectionNumber(chapter, section) {
     var index = (chapter.sections || []).indexOf(section);
-    var match = /^(\d+)章/.exec(chapter.title || "");
-    return (match ? match[1] + "章" : "") + (index + 1) + "節";
+    var title = chapter.title || "";
+    var match = /^(\d+)章/.exec(title);
+    if (match) return match[1] + "章" + (index + 1) + "節";
+    if (title.indexOf("序章") === 0) return "序章" + (index + 1) + "節";
+    return (index + 1) + "節";
   }
 
   function viewNewDoor(item) {
@@ -614,17 +622,21 @@
       h("p", { text: "この節で読んだことだけで解ける問題だ。まちがえても、解説を読めば大丈夫。" }),
       practiceButton(section, "確かめ" + quizCount + "問を解く")
     ]));
-    body.push(card("まとめ", [
-      h("ul", { className: "book-list" }, (section.summary || []).map(function (line) { return write(h("li", {}), line); })),
-      h("h3", { className: "book-h", text: "この節の言葉" }),
-      h("div", { className: "book-words" }, wordsOf(section).map(function (name) {
-        var term = termByName(name);
-        return h("div", {}, [
-          h("button", { type: "button", className: "term-inline", text: name + (term && term.reading ? "（" + term.reading + "）" : ""), onClick: function () { app.openTerm(name); } }),
-          h("span", { text: term ? term.short : "" })
-        ]);
-      }))
-    ]));
+    var summaryKids = [
+      h("ul", { className: "book-list" }, (section.summary || []).map(function (line) { return write(h("li", {}), line); }))
+    ];
+    var wordNodes = wordsOf(section).map(function (name) {
+      var term = termByName(name);
+      return h("div", {}, [
+        h("button", { type: "button", className: "term-inline", text: name + (term && term.reading ? "（" + term.reading + "）" : ""), onClick: function () { app.openTerm(name); } }),
+        h("span", { text: term ? term.short : "" })
+      ]);
+    });
+    if (wordNodes.length) {
+      summaryKids.push(h("h3", { className: "book-h", text: "この節の言葉" }));
+      summaryKids.push(h("div", { className: "book-words" }, wordNodes));
+    }
+    body.push(card("まとめ", summaryKids));
     var last = item.index === chapter.sections.length - 1;
     if (section.next) body.push(para((last ? "" : "次の節：") + section.next, "book-next"));
     var actions = [
