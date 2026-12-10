@@ -342,7 +342,7 @@
       practiceButton(section),
       ui.button("章の扉へ", "sub", function () { openChapter(item.chapter.id); }, { id: "book-door" })
     ].concat(navButtons(list, index, item));
-    return shell(section.title, body, actions);
+    return shell(section.title, body, actions, "book", "hand-nav");
   }
 
   /* ---- 作り直した章 ---- */

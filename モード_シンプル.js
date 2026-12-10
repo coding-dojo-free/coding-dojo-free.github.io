@@ -318,10 +318,22 @@
       h("div", { className: "quiz-side", "data-scroll": "quiz" + saved.nextStep + (quiz ? quiz.phase : "") }, body)
     ]);
   }
+  function markQuizMore(node) {
+    if (!node) return;
+    var more = node.scrollHeight > node.clientHeight + 4 && node.scrollTop + node.clientHeight < node.scrollHeight - 4;
+    if (more) node.setAttribute("data-more", "1");
+    else node.removeAttribute("data-more");
+  }
+
   viewSimple.after = function () {
     ui.afterExplain();
     ui.runCounts(document.getElementById("app"));
+    var quiz = document.querySelector("#app .quiz-side");
+    if (!quiz) return;
+    markQuizMore(quiz);
+    quiz.addEventListener("scroll", function () { markQuizMore(quiz); }, { passive: true });
   };
+  window.addEventListener("resize", function () { markQuizMore(document.querySelector("#app .quiz-side")); });
 
   function openSite(id) {
     state().simpleSite = id;

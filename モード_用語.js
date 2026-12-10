@@ -358,6 +358,12 @@
   viewTerms.after = function () {
     ui.afterExplain();
     ui.runCounts(document.getElementById("app"));
+    var entry = document.getElementById("term-entry");
+    var scroller = document.querySelector("#app .view.terms");
+    if (!entry || !scroller) return;
+    if (!window.matchMedia("(max-width: 799px), (max-aspect-ratio: 1/1)").matches) return;
+    var top = entry.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    scroller.scrollTop = Math.max(0, top - 8);
   };
 
   function openTerms(options) {

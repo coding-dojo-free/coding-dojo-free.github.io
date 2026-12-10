@@ -702,7 +702,7 @@
           h("h2", { text: "外伝" }),
           h("div", { className: "story-road" }, sides.map(roadButton))
         ]),
-        h("div", { className: "acts" }, [
+        h("div", { className: "acts hand-nav" }, [
           ui.button("あらすじ", "sub", function () {
             run().phase = "prologue";
             run().page = 0;
@@ -768,7 +768,7 @@
     if (dojo.master.scale) sprite.className += " big";
     var name = h("span", { className: "dojo-name" }, [
       h("b", { text: dojo.name }),
-      document.createTextNode("　" + dojo.master.name),
+      h("span", { className: "dojo-who", text: "　" + dojo.master.name }),
       h("em", { className: "dojo-badge", text: statusLabel(mark) })
     ]);
     return h("section", { className: "view story" }, [
@@ -970,7 +970,19 @@
     return true;
   };
   viewStory.leave = function () { stopClock(); clearGrade(); };
+  function markMore(node) {
+    if (!node) return;
+    var more = node.scrollHeight > node.clientHeight + 4 && node.scrollTop + node.clientHeight < node.scrollHeight - 4;
+    if (more) node.setAttribute("data-more", "1");
+    else node.removeAttribute("data-more");
+  }
+
   viewStory.after = function () {
+    var ask = document.querySelector(".story-ask");
+    if (ask) {
+      markMore(ask);
+      ask.addEventListener("scroll", function () { markMore(ask); }, { passive: true });
+    }
     var choices = document.querySelector(".story-ask .choices.stack");
     if (choices) {
       var wrapped = Array.prototype.some.call(choices.querySelectorAll("span"), function (span) {

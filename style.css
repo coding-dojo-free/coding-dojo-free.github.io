@@ -970,3 +970,89 @@ br.phone-only { display: none; }
   min-height: 44px; padding: 8px 14px; font-size: 16px; font-weight: 900; color: var(--ink);
   background: var(--accent-y); border: 4px solid var(--line); border-radius: 12px;
 }
+
+/* 本文中の用語。見た目はそのまま、押せる範囲だけ縦に広げる */
+.term-inline { position: relative; }
+.term-inline::after {
+  content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px;
+  transform: translateY(-50%);
+}
+
+/* ---- スマホの形式。幅800px以上の横長には当てない ---- */
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  body { text-wrap: wrap; }
+  h1, h2, h3 { text-wrap: pretty; }
+  .ui-btn { text-wrap: wrap; }
+
+  .first-banner {
+    flex: none; position: relative; z-index: 1; margin: 0 0 8px; padding: 6px 10px;
+    border-radius: 12px; background: rgba(255, 244, 220, .94); color: var(--ink);
+    font-weight: 900; font-size: 14px; line-height: 1.35; text-align: center;
+  }
+
+  .hud:has(.mode) > b { display: none; }
+  .room .code, .simple .code, .terms .code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .story-scroll > .ui-btn { width: 100%; }
+  .view.story .acts.hand-nav {
+    flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 8px; width: min(100%, 560px);
+  }
+  .view.story .acts.hand-nav .ui-btn {
+    flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; font-size: 15px; line-height: 1.2;
+  }
+  .dojo-name b, .dojo-who, .story-stage .who span { white-space: nowrap; }
+
+  .simple .site-side { flex: 0 1 30%; min-height: 0; max-height: 32%; }
+  .quiz-side[data-more="1"] { box-shadow: inset 0 -16px 12px -12px rgba(42, 24, 72, .45); }
+
+  .view.terms { overflow: auto; padding-bottom: 12px; }
+  .view.terms .drawer-button { display: none; }
+  .view.terms .term-side,
+  .view.terms .term-main { order: 0; flex: none; max-height: none; min-height: 0; overflow: visible; }
+  .view.terms .term-side { display: flex; }
+  .view.terms .term-side.open + .term-main { display: flex; }
+  .view.terms .term-index { display: flex; flex: none; overflow: visible; padding-bottom: 0; }
+  .view.terms #term-list { flex: none; min-height: 0; overflow: visible; }
+  .view.terms .tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; min-width: 0; }
+  .view.terms .tabs .chip { flex: none; }
+  .view.terms:has(.ask) .term-side,
+  .view.terms:has(.result-box) .term-side { display: none; }
+
+  .dojo-actions { display: flex; flex-direction: row; align-items: stretch; gap: 6px; }
+  .dojo-actions .dojo-action { flex: 1 1 0; width: 0; min-width: 0; }
+  .dojo-actions .dojo-action .ui-btn {
+    width: 100%; min-width: 0; max-width: 100%; height: auto; min-height: 48px;
+    padding: 6px 4px; font-size: 13px; line-height: 1.25; white-space: normal;
+  }
+  .dojo-actions .dojo-action small { text-align: center; font-size: 12px; line-height: 1.3; }
+  .story-ask[data-more="1"] { box-shadow: inset 0 -16px 12px -12px rgba(42, 24, 72, .45); }
+}
+
+@media (max-width: 799px) and (max-height: 700px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .home { --g: 6px; padding: 0 10px 8px; }
+  .home .logo { padding: 2px 0 4px; }
+  .home .logo-big { font-size: 30px; -webkit-text-stroke-width: 5px; }
+  .home .logo-row .block { width: min(9vw, 40px); height: min(9vw, 40px); font-size: min(5vw, 22px); }
+  .home .first-banner { margin-bottom: 6px; padding: 4px 8px; font-size: 13px; }
+  .home .modes { gap: 6px; }
+  .home .mode-btn { padding: 4px 6px; gap: 0; }
+  .home .mode-btn strong { font-size: min(5.2vw, 18px); }
+  .home .mode-btn small { font-size: 12px; line-height: 1.15; }
+  .home .mode-btn svg { width: min(42%, 48px); max-height: 32px; min-height: 0; }
+  .home .foot { align-items: flex-start; gap: 8px; padding-top: 6px; }
+  .home .foot .badge, .home .foot .ui-btn {
+    height: auto; align-self: flex-start; min-height: 48px; padding: 6px 8px; font-size: 14px; line-height: 1.25;
+  }
+
+  .story-battle .story-window { overflow: hidden; }
+  .story-battle .story-stage,
+  .story-battle:has(.choices.stack) .story-stage {
+    min-height: 0; height: auto; padding: 2px 8px; overflow: visible;
+  }
+  .story-battle .story-stage .dot,
+  .story-battle:has(.choices.stack) .story-stage .dot { width: 40px; height: auto; transform: none; }
+  .story-battle .story-ask,
+  .story-battle:has(.choices.stack) .story-ask {
+    overflow: auto; max-height: none; flex: 1 1 auto; min-height: 0; margin: 0 6px; padding: 6px;
+  }
+  .story-ask #hint-button { align-self: stretch; width: 100%; min-height: 44px; font-size: 16px; }
+}
