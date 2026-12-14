@@ -174,6 +174,7 @@
       queue: queue,
       turn: 0,
       step: "intro",
+      introPage: 0,
       command: 0,
       message: dojo.master.intro,
       misses: [],
@@ -191,6 +192,26 @@
     app.userPersist();
     if (seen) wait(800, beginAsk);
     app.render();
+  }
+
+  var BATTLE_TIPS = [
+    "ボタンか数字キーで答える。正解すると技を選べる。",
+    "ぼうぎょは相手の次の一撃を半分にし、次のこうげきが強くなる。",
+    "まちがえると技は出ない。負けても経験値は減らない。"
+  ];
+
+  // 師範の口上のあと、初めての勝負だけ、戦い方を1枚ずつ見せてから始める
+  function introNext() {
+    var b = run().battle;
+    if (!b || b.step !== "intro") return;
+    var page = (b.introPage || 0) + 1;
+    if (firstBattle() && page <= BATTLE_TIPS.length) {
+      b.introPage = page;
+      b.message = BATTLE_TIPS[page - 1];
+      app.render();
+      return;
+    }
+    beginAsk();
   }
 
   function beginAsk() {
@@ -780,17 +801,24 @@
     ]);
   }
 
+  // 技の窓はいつも出しておき、正解した直後だけ押せる
   function commandButtons() {
     var b = run().battle;
+    var active = b.step === "command";
     var labels = ["こうげき", "ぼうぎょ", "かいふく"];
     return labels.map(function (label, index) {
-      var disabled = index === 2 && b.hero.heals <= 0;
+      var disabled = !active || (index === 2 && b.hero.heals <= 0);
+      var text = label + (index === 2 ? "（" + b.hero.heals + "）" : "");
+      var picked = active && b.command === index;
       return h("button", {
         type: "button",
-        className: "ui-btn" + (b.command === index ? " picked" : ""),
+        className: "ui-btn cmd" + (picked ? " picked" : ""),
         disabled: disabled,
         onClick: function () { b.command = index; heroAct(index === 0 ? "attack" : index === 1 ? "guard" : "heal"); }
-      }, [h("span", { text: (index + 1) + " " + label + (index === 2 ? "（" + b.hero.heals + "）" : "") })]);
+      }, [
+        h("span", { className: "cmd-mark", "aria-hidden": "true", text: picked ? "▶" : "" }),
+        h("span", { text: text })
+      ]);
     });
   }
 
@@ -822,12 +850,8 @@
     ]);
     var foeDot = stage.querySelector(".foe .dot");
     if (dojo.master.scale && foeDot) foeDot.className += " big";
-    var body = [
-      gauge(dojo.master.name, b.foe.hp, b.foe.max, "foe"),
-      gauge(heroName(), b.hero.hp, b.hero.max, "hero"),
-      stage
-    ];
-    if (b.step === "ask" || b.step === "miss") {
+    var panel = [];
+    if (b.step === "ask" || b.step === "miss" || b.step === "command") {
       if (quiz) {
         var askNodes = ui.questionNodes(quiz);
         if (longChoices(quiz) && handScreen()) {
@@ -835,37 +859,35 @@
             if (node && node.classList && node.classList.contains("choices")) node.classList.add("stack");
           });
         }
-        body.push(h("div", { className: "story-ask ui-panel" }, [ui.questionHead(quiz.question, dojo.name)].concat(askNodes)));
+        panel.push(h("div", { className: "story-ask ui-panel" }, [ui.questionHead(quiz.question, dojo.name)].concat(askNodes)));
         if (b.step === "miss") {
           var reason = app.wrongReasonText(quiz.question, quiz.response || {});
-          body.push(h("p", { className: "story-line", text: (reason || quiz.question.explain || "") }));
-          if (state().save.settings.waitOnMiss) body.push(ui.button("次へ", "main", function () { foeTurn(); }, { id: "next-button" }));
-        } else if (firstBattle()) body.push(h("p", { text: "ボタンか、数字キーで答える。" }));
+          panel.push(h("p", { className: "story-line", text: (reason || quiz.question.explain || "") }));
+          if (state().save.settings.waitOnMiss) panel.push(ui.button("次へ", "main", function () { foeTurn(); }, { id: "next-button" }));
+        }
       }
     } else if (b.step === "foe" && b.foeQuestion) {
-      body.push(h("div", { className: "story-ask ui-panel" }, [
+      panel.push(h("div", { className: "story-ask ui-panel" }, [
         h("p", { text: b.foeQuestion.prompt }),
         b.foeShown ? h("p", { text: "こたえ　" + answerText(b.foeQuestion) }) : null
       ]));
     }
-    if (b.step === "command") {
-      body.push(h("div", { className: "story-commands" }, commandButtons()));
-      if (firstBattle()) {
-        body.push(h("ul", { className: "story-hints" }, [
-          h("li", { text: "ボタンか数字で答える。正解すると技を選べる。" }),
-          h("li", { text: "ぼうぎょは相手の次の一撃を半分にし、次のこうげきが強くなる。" }),
-          h("li", { text: "まちがえると技は出ない。負けても経験値は減らない。" })
-        ]));
-      }
-    }
-    body.push(h("p", { className: "story-line", id: "story-message", text: b.message || "" }));
-    if (b.step === "intro") body.push(ui.button("つづける", "main", beginAsk, { id: "intro-next" }));
+    panel.push(h("p", { className: "story-line", id: "story-message", text: b.message || "" }));
+    if (b.step === "intro") panel.push(ui.button("つづける", "main", introNext, { id: "intro-next" }));
     var section = h("section", { className: "view story story-battle" }, [
-      h("div", { className: "story-window" }, body)
+      h("div", { className: "story-window" }, [
+        h("div", { className: "story-field" }, [
+          gauge(dojo.master.name, b.foe.hp, b.foe.max, "foe"),
+          gauge(heroName(), b.hero.hp, b.hero.max, "hero"),
+          stage,
+          b.step === "intro" ? null : h("div", { className: "story-commands" }, commandButtons())
+        ]),
+        h("div", { className: "story-panel" }, panel)
+      ])
     ]);
     section.addEventListener("click", function (event) {
       if (event.target.closest("button")) return;
-      if (!skipWait() && run().battle && run().battle.step === "intro") beginAsk();
+      if (!skipWait() && run().battle && run().battle.step === "intro") introNext();
     });
     return section;
   }
@@ -947,7 +969,7 @@
     if ((event.key === "Enter" || event.key === " ") && event.target && event.target.tagName === "BUTTON") return false;
     if (b.step === "intro" || b.step === "act" || b.step === "foe") {
       if (event.key === "Enter" || event.key === " ") {
-        if (!skipWait() && b.step === "intro") beginAsk();
+        if (!skipWait() && b.step === "intro") introNext();
         return true;
       }
       return false;

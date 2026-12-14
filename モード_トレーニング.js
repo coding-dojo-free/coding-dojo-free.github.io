@@ -115,7 +115,7 @@
     var question = quiz.question;
     var due = app.selectableQuestions(true, false).length;
     var info = (app.TYPE_LABELS[question.type] || question.type) + "・" + (app.LEVEL_LABELS[question.level] || "");
-    var body = [ui.questionHead(question, info)].concat(ui.questionNodes(quiz));
+    var body = ui.askColumns([ui.questionHead(question, info)].concat(ui.questionNodes(quiz)));
     var nodes = [
       h("p", { className: "room-info" }, [
         h("span", { text: (training.cursor + 1) + "問目 / " + training.queue.length }),

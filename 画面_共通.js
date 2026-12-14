@@ -455,6 +455,13 @@
     return nodes;
   }
 
+  // 問いと答える所を分けて包む。横向きのスマホだけ左右に並べ、ほかは包みを無いものとして扱う
+  function askColumns(nodes) {
+    var split = 1;
+    while (split < nodes.length && nodes[split] && (nodes[split].matches(".code, .hint-line, #hint-button"))) split += 1;
+    return [h("div", { className: "ask-q" }, nodes.slice(0, split)), h("div", { className: "ask-a" }, nodes.slice(split))];
+  }
+
   function symbolKeys(input, quiz) {
     var marks = ["<", ">", "/", "\"", "=", "(", ")", "[", "]", ".", ";"];
     return h("div", { className: "symbols" }, marks.map(function (mark) {
@@ -774,7 +781,7 @@
 
   window.StudyUI = {
     button: button, paintShell: paintShell, paintOverlay: paintOverlay, setPause: setPause,
-    questionNodes: questionNodes, questionHead: questionHead, explainPanel: explainPanel, afterExplain: afterExplain,
+    questionNodes: questionNodes, questionHead: questionHead, askColumns: askColumns, explainPanel: explainPanel, afterExplain: afterExplain,
     feedback: feedback, flushRankUp: flushRankUp, resultPanel: resultPanel, runCounts: runCounts,
     mainFilters: mainFilters, filterGroup: filterGroup, chip: chip, termDetail: termDetail, bindKeys: bindKeys
   };

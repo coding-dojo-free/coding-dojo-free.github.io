@@ -880,12 +880,9 @@ br.phone-only { display: none; }
 .story-window > p, .story-window > .story-hp { padding: 0 12px; }
 .story-window > .story-hp:first-child { padding-top: 8px; }
 .story-battle .story-window { overflow: auto; }
-.story-battle .story-window > * { flex-shrink: 0; }
-.story-battle .story-window > .story-ask { flex-shrink: 1; }
 .story-commands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 8px; }
 .story-commands .ui-btn { min-height: 56px; }
 .story-commands .ui-btn.picked { outline: 4px solid var(--accent-y); }
-.story-hints { margin: 0 8px; padding-left: 1.2em; }
 .story-map h2 { margin: 12px 0 8px; font-size: 18px; }
 .view.story .acts { flex: none; align-self: center; padding: 0 8px 8px; }
 @media (max-width: 420px), (max-height: 700px) {
@@ -893,11 +890,6 @@ br.phone-only { display: none; }
   .story-commands .ui-btn { min-height: 52px; }
   .story-road { grid-template-columns: 1fr; }
   .story-ask { max-height: none; }
-}
-@media (max-height: 420px) and (orientation: landscape) {
-  .story-battle .story-window { display: grid; grid-template-columns: minmax(180px, 34%) 1fr; grid-auto-rows: auto; overflow: auto; }
-  .story-battle .story-stage { grid-column: 1; grid-row: 1 / span 3; }
-  .story-title, .story-hp, .story-ask, .story-commands, .story-line, .story-hints { min-width: 0; }
 }
 .dict-explain { padding: 8px 12px; border-radius: 12px; background: var(--white); }
 .dict-panel mark { background: var(--accent-y); color: inherit; border-radius: 4px; }
@@ -1055,4 +1047,218 @@ br.phone-only { display: none; }
     overflow: auto; max-height: none; flex: 1 1 auto; min-height: 0; margin: 0 6px; padding: 6px;
   }
   .story-ask #hint-button { align-self: stretch; width: 100%; min-height: 44px; font-size: 16px; }
+}
+
+/* 道場破りの戦闘だけ。黒地に白い二重線。地図や道場の窓には当てない。 */
+.story-battle .story-field,
+.story-battle .story-panel { display: contents; }
+.story-battle .story-window {
+  gap: 6px; padding: 8px;
+  border: 3px solid #fff; border-radius: 4px; background: #000; color: #fff;
+  box-shadow: inset 0 0 0 3px #000, inset 0 0 0 6px #fff;
+}
+.story-battle .story-hp,
+.story-battle .story-stage,
+.story-battle .story-commands,
+.story-battle .story-line,
+.story-battle #intro-next,
+.story-battle #next-button { flex: none; }
+.story-battle .story-window { overflow: hidden; }
+.story-battle .story-ask { flex: 0 1 auto; min-height: min(120px, 100%); max-height: none; overflow: auto; }
+.story-battle .story-commands { order: 1; }
+.story-battle #story-message { order: 2; }
+.story-battle #intro-next { order: 3; }
+.story-battle .story-stage,
+.story-battle:has(.choices.stack) .story-stage { min-height: 0; height: auto; padding: 2px 12px; overflow: visible; }
+.story-battle .story-stage .dot,
+.story-battle:has(.choices.stack) .story-stage .dot { width: 64px; height: auto; transform: none; }
+.story-battle .story-hp { padding: 0 6px; color: #fff; }
+.story-battle .story-hp b,
+.story-battle .story-hp small { color: #fff; }
+.story-battle .story-bar i { background: #3a3a3a; }
+.story-battle .story-stage { color: #fff; }
+.story-battle .story-ask {
+  margin: 0; padding: 10px;
+  border: 3px solid #fff; border-radius: 2px; background: #000; color: #fff;
+  box-shadow: inset 0 0 0 3px #000, inset 0 0 0 5px #fff;
+}
+.story-battle #story-message {
+  min-height: 2.6em; margin: 0; padding: 8px 12px;
+  border: 3px solid #fff; border-radius: 2px; background: #000; color: #fff;
+  box-shadow: inset 0 0 0 3px #000, inset 0 0 0 5px #fff;
+}
+.story-battle .story-line { color: #fff; }
+.story-battle .story-ask .q,
+.story-battle .story-ask .meta { color: #fff; }
+.story-battle .story-ask .cat {
+  display: inline-block; padding: 0 8px; border: 2px solid #fff; border-radius: 2px;
+  background: #000; color: #fff; font-weight: 900;
+}
+.story-battle .story-ask .code { background: #fff; color: var(--ink); }
+.story-battle .story-ask .ui-btn {
+  border: 2px solid #fff; border-radius: 2px; background: #000; color: #fff;
+  box-shadow: none; --c: transparent;
+}
+.story-battle .story-ask .choices .ui-btn i {
+  border: 2px solid #fff; border-radius: 2px; background: transparent; color: #fff;
+}
+.story-battle .story-ask .ui-btn.right { outline: 3px solid var(--ok); color: #fff; }
+.story-battle .story-ask .ui-btn.right i { background: var(--ok); border-color: var(--ok); color: #fff; }
+.story-battle .story-ask .ui-btn.miss { outline: 3px solid var(--ng); color: var(--ng); }
+.story-battle .story-ask .ui-btn.miss i { background: var(--ng); border-color: var(--ng); color: #fff; }
+.story-battle .story-ask .ui-btn.rest,
+.story-battle .story-ask .ui-btn:disabled { color: #9a9a9a; }
+.story-battle .story-ask .ui-btn.right:disabled { color: #fff; }
+.story-battle .story-ask .ui-btn.miss:disabled { color: var(--ng); }
+.story-battle #intro-next,
+.story-battle #next-button {
+  border: 2px solid #fff; border-radius: 2px; background: #000; color: #fff; box-shadow: none;
+}
+.story-battle .story-commands {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 4px 8px;
+  border: 3px solid #fff; border-radius: 2px; background: #000; color: #fff;
+  box-shadow: inset 0 0 0 3px #000, inset 0 0 0 5px #fff;
+}
+.story-battle .story-commands .ui-btn {
+  display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 44px; padding: 2px 4px;
+  font-size: 17px; white-space: nowrap;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  color: #fff; text-align: left; outline: none;
+}
+.story-battle .story-commands .ui-btn .cmd-mark { flex: none; width: 1em; text-align: center; }
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  .story-battle .story-commands { grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 4px 6px; }
+  .story-battle .story-commands .ui-btn { padding: 2px; font-size: min(17px, 3.8vw); }
+}
+.story-battle .story-commands .ui-btn:disabled { color: #6a6a6a; }
+.story-battle .story-commands .ui-btn.picked { outline: none; }
+
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .story-battle .story-window {
+    display: grid; grid-template-columns: minmax(148px, 36%) minmax(0, 1fr);
+    overflow: hidden; align-items: stretch;
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+  .story-battle .story-field {
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-width: 0; min-height: 0; overflow: hidden;
+  }
+  .story-battle .story-panel {
+    display: flex; flex-direction: column; gap: 4px;
+    min-width: 0; min-height: 0; overflow: hidden;
+  }
+  .story-battle .story-panel .story-ask,
+  .story-battle:has(.choices.stack) .story-ask {
+    flex: 1 1 auto; min-height: 0; max-height: none; margin: 0; overflow: auto;
+  }
+  .story-battle .story-stage,
+  .story-battle:has(.choices.stack) .story-stage {
+    flex: 1 1 auto; min-height: 0; height: auto; padding: 0 4px; overflow: hidden;
+  }
+  .story-battle .story-stage .dot,
+  .story-battle:has(.choices.stack) .story-stage .dot {
+    width: 44px; height: auto; transform: none;
+  }
+  .story-battle .story-stage .who { gap: 0; font-size: 13px; }
+  .story-battle .story-hp { min-height: 22px; }
+  .story-battle .story-hp b { width: 5.2em; }
+  .story-battle .story-commands { flex: none; grid-template-columns: 1fr; justify-content: stretch; padding: 2px 6px; }
+  .story-battle .story-commands .ui-btn { min-height: 34px; padding: 2px 4px; font-size: 15px; }
+  .story-battle .story-panel .story-ask,
+  .story-battle:has(.choices.stack) .story-panel .story-ask { flex: 1 1 0; min-height: 110px; }
+  .story-battle #story-message { flex: none; min-height: 0; padding: 6px 10px; }
+}
+@media (max-width: 799px) and (max-height: 700px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .story-battle .story-ask,
+  .story-battle:has(.choices.stack) .story-ask {
+    flex: 0 1 auto; min-height: min(110px, 100%); overflow: auto;
+  }
+  .story-battle .story-stage .dot,
+  .story-battle:has(.choices.stack) .story-stage .dot { width: 44px; }
+}
+
+/* 問いと答える所の包み。横向きのスマホのほかは、包みが無いのと同じに並ぶ */
+.ask-q, .ask-a { display: contents; }
+
+/* 横向きのスマホ。道場破りとパズル対戦は上で別に決めてある */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .view.room { padding: 0 max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); gap: 4px; }
+  .room-scroll { gap: 8px; }
+  .room-info { font-size: 14px; }
+  .view.room .ask:has(> .ask-a), .view.terms .ask:has(> .ask-a) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start; gap: 8px 14px; padding: 10px 12px 12px;
+  }
+  .view.room .ask-q, .view.room .ask-a, .view.terms .ask-q, .view.terms .ask-a {
+    display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .view.room .ask-q > .ui-btn, .view.terms .ask-q > .ui-btn { align-self: flex-start; }
+  .view.room .ask-q, .view.terms .ask-q { position: sticky; top: 0; }
+  .view.room .q, .view.terms .q { font-size: 17px; line-height: 1.5; }
+  .view.room .choices, .view.terms .choices { gap: 6px; }
+  .view.room .choices .ui-btn, .view.terms .choices .ui-btn { min-height: 48px; padding: 4px 10px; font-size: 15px; line-height: 1.3; }
+  .view.room .ui-btn.line, .view.terms .ui-btn.line { min-height: 44px; font-size: 14px; }
+  .view.room .ask-a > .ui-btn, .view.terms .ask-a > .ui-btn { min-height: 44px; }
+  .explain-panel { padding: 8px 14px 12px; font-size: 16px; }
+  .dots i { width: 20px; height: 20px; font-size: 11px; border-width: 2px; }
+
+  .view.room .acts, .view.terms .acts, .sheet .acts, .explain-panel .acts, .view.story:not(.story-battle) .acts {
+    flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 8px; width: 100%;
+  }
+  .view.room .acts .ui-btn, .view.terms .acts .ui-btn, .sheet .acts .ui-btn, .explain-panel .acts .ui-btn, .view.story:not(.story-battle) .acts .ui-btn {
+    flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; padding: 4px 8px; font-size: 16px; line-height: 1.25;
+  }
+  .explain-panel .acts .main { min-width: 0; }
+
+  .view.terms {
+    flex-direction: row; overflow: hidden; gap: 8px;
+    padding: 0 max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+  }
+  .view.terms .term-side { display: flex; flex: 0 0 40%; min-height: 0; max-height: none; overflow: hidden; order: 0; }
+  .view.terms .term-index { display: flex; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 8px 10px; gap: 6px; }
+  .view.terms .learned { font-size: 14px; }
+  .view.terms .tabs { flex: none; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; min-width: 0; }
+  .view.terms .tabs .chip { flex: none; }
+  .view.terms #term-search { flex: none; min-height: 44px; }
+  .view.terms #term-list { flex: 1 1 auto; min-height: 0; overflow: auto; }
+  .view.terms .term-main { flex: 1 1 0; min-width: 0; min-height: 0; max-height: none; overflow: auto; order: 0; display: flex; }
+  .view.terms:has(.ask) .term-side, .view.terms:has(.result-box) .term-side { display: none; }
+  .view.terms .entry { padding: 10px 14px 14px; font-size: 16px; }
+  .view.terms .entry h2 { font-size: 24px; }
+
+  .view.select { justify-content: flex-start; }
+  .view.simple { gap: 8px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .view.simple .site-side { flex: 0 0 42%; min-height: 0; max-height: none; }
+  .view.simple .quiz-side { min-width: 0; }
+  .view.simple .browser { border-width: 4px; border-radius: 14px; outline-width: 3px; }
+  .view.simple .browser-bar { min-height: 40px; gap: 6px; padding: 0 6px; }
+  .view.simple .browser-bar .lights { display: none; }
+  .view.simple .browser-bar .address { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .view.simple .browser-bar .tab { flex: none; }
+  .view.simple .ask { padding: 10px 12px 12px; gap: 8px; }
+  .view.simple .q { font-size: 17px; line-height: 1.5; }
+  .view.simple .choices { gap: 6px; }
+  .view.simple .choices .ui-btn { min-height: 44px; padding: 4px 10px; font-size: 15px; line-height: 1.3; }
+  .view.select .site-btn { flex-direction: row; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; }
+  .view.select .site-btn > svg { flex: none; width: 56px; }
+  .view.select .site-btn .foe-text { min-width: 0; font-size: 13px; }
+  .view.select .site-btn .foe-text strong { font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+
+  .view.story:not(.story-battle) {
+    padding: 4px max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left));
+  }
+  .view.story:not(.story-battle) .story-window { gap: 4px; overflow: auto; border-radius: 14px; }
+  .view.story:not(.story-battle) .story-title { min-height: 36px; padding: 4px 12px; font-size: 15px; }
+  .view.story:not(.story-battle) .story-title .dot { width: 32px; height: 32px; }
+  .view.story:not(.story-battle) .story-body, .view.story:not(.story-battle) .story-scroll { flex: 1 0 96px; padding: 4px 12px 8px; }
+  .view.story:not(.story-battle) .acts { padding: 0 8px 6px; }
+  .view.story:not(.story-battle) .dojo-actions { flex-direction: row; align-items: stretch; gap: 6px; padding: 0 8px 6px; }
+  .view.story:not(.story-battle) .dojo-actions .dojo-action { flex: 1 1 0; width: 0; min-width: 0; flex-direction: column; align-items: stretch; gap: 2px; }
+  .view.story:not(.story-battle) .dojo-actions .dojo-action .ui-btn {
+    width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 4px; font-size: 14px; line-height: 1.25; white-space: normal;
+  }
+  .view.story:not(.story-battle) .dojo-actions .dojo-action small { text-align: center; font-size: 12px; line-height: 1.3; }
+  .view.story:not(.story-battle) .scroll-actions { flex-direction: row; width: 100%; padding: 0 8px 6px; }
+  .view.story:not(.story-battle) .scroll-actions > .ui-btn { flex: 1 1 0; width: auto; min-width: 0; }
 }

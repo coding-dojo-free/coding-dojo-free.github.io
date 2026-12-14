@@ -287,9 +287,9 @@
       })];
     }
     if (current.phase === "play" && quiz) {
-      var nodes = [h("div", { className: "ask ui-panel" }, [
+      var nodes = [h("div", { className: "ask ui-panel" }, ui.askColumns([
         ui.questionHead(quiz.question, current.title + "　" + (current.cursor + 1) + " / " + current.queue.length)
-      ].concat(ui.questionNodes(quiz, { twoStep: true, submitLabel: "提示する" })))];
+      ].concat(ui.questionNodes(quiz, { twoStep: true, submitLabel: "提示する" }))))];
       if (quiz.phase === "explain") {
         nodes.push(ui.explainPanel(quiz, [
           ui.button("次へ", "main", nextTerm, { id: "next-button" }),
