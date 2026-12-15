@@ -553,6 +553,24 @@
     return table;
   }
 
+  // 「。」「を」のような日本語の助詞は、コードの記号ではない
+  function codeSymbol(mark) {
+    var text = String(mark || "");
+    if (/^[。、をにはがのでとやもへ]$/.test(text)) return false;
+    if (/[0-9０-９]/.test(text) && /^[0-9０-９.．、 ]+$/.test(text)) return false;
+    return /[A-Za-z0-9<>{}()[\]=.#$/\\:;'\"_\-]/.test(text);
+  }
+
+  // 見本の行と、下の行が同じ文字なら、同じものを2回出さない
+  function sameSample(code) {
+    var result = code.result || {};
+    if (result.kind !== "picture") return false;
+    var shown = result.lines || [];
+    var written = (code.lines || []).map(function (line) { return line.code; });
+    if (shown.length !== written.length) return false;
+    return shown.every(function (line, index) { return line === written[index]; });
+  }
+
   function viewNewSection(item) {
     var section = item.section;
     var chapter = item.chapter;
@@ -579,16 +597,30 @@
     var code = section.code;
     if (code) {
       var count = (code.lines || []).length;
-      body.push(card("コードを読む", [
-        h("h3", { className: "book-h", text: "まず、結果を見よう" }),
-        resultNode(code, on),
-        h("p", { className: "book-hint", text: "↑ これが、下の" + count + "行を書いたときに画面に出るもの。" }),
-        h("h3", { className: "book-h", text: "これが、その中身（" + count + "行）" }),
-        codeNodes(code, on)
-      ].concat((code.after || []).map(function (text) { return para(text); }), [
-        h("h3", { className: "book-h", text: "記号の読み方" }),
-        symbolTable(code.symbols)
-      ])));
+      var htmlSample = code.result && code.result.kind === "html";
+      var once = sameSample(code);
+      var sample = [];
+      if (htmlSample) {
+        sample.push(h("h3", { className: "book-h", text: "画面ではこう見える" }));
+        sample.push(resultNode(code, on));
+        sample.push(h("p", { className: "book-hint", text: "上が、下に書いたものを画面に出したときの見た目だ。" }));
+        sample.push(h("h3", { className: "book-h", text: "書いたもの（" + count + "行）" }));
+        sample.push(codeNodes(code, on));
+      } else if (once) {
+        sample.push(h("h3", { className: "book-h", text: "見本" }));
+        sample.push(codeNodes(code, on));
+      } else {
+        sample.push(h("h3", { className: "book-h", text: "見本" }));
+        sample.push(resultNode(code, on));
+        sample.push(h("h3", { className: "book-h", text: "書いたもの（" + count + "行）" }));
+        sample.push(codeNodes(code, on));
+      }
+      var symbols = (code.symbols || []).filter(function (row) { return codeSymbol(row.mark); });
+      if (symbols.length) {
+        sample.push(h("h3", { className: "book-h", text: "記号の読み方" }));
+        sample.push(symbolTable(symbols));
+      }
+      body.push(card(htmlSample ? "コードを読む" : "見本", sample.concat((code.after || []).map(function (text) { return para(text); }))));
       var tryIt = code.tryIt;
       if (tryIt) {
         var kids = [para(tryIt.question)];
@@ -598,7 +630,7 @@
           kids.push(h("div", { className: "book-answer" }, [
             write(h("p", { className: "book-answer-head" }), "答え：" + tryIt.answer),
             para(tryIt.explain),
-            h("p", { className: "book-hint", text: "上の「結果」と「中身」も、変えたあとの形になっている。" }),
+            h("p", { className: "book-hint", text: "上の見本も、変えたあとの形になっている。" }),
             ui.button(tryIt.back || "もとに戻す", "sub", function () { run().tried = false; app.render(); }, { id: "book-try-back" })
           ]));
         }
