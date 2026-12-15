@@ -663,12 +663,15 @@
     var s = state();
     if (!s.save || !s.filters) return;
     if (event.key === "Escape") {
-      event.preventDefault();
-      if (s.screen === "title") return;
-      if (s.dictionary) { app.closeDictionary(); return; }
-      if (s.termPopup) { s.termPopup = null; paintOverlay(); }
-      else setPause(!s.pause);
-      return;
+      var fleeing = s.screen === "story" && s.story && s.story.battle && s.story.battle.step === "flee" && !s.pause && !s.dictionary && !s.termPopup;
+      if (!fleeing) {
+        event.preventDefault();
+        if (s.screen === "title") return;
+        if (s.dictionary) { app.closeDictionary(); return; }
+        if (s.termPopup) { s.termPopup = null; paintOverlay(); }
+        else setPause(!s.pause);
+        return;
+      }
     }
     if (s.dictionary) return;
     if (s.termPopup || s.pause) {
@@ -732,7 +735,7 @@
     if (s.battle && (s.battle.phase === "play" || s.battle.phase === "count")) return true;
     if (s.screen === "story" && s.story && s.story.phase === "battle") {
       var step = s.story.battle && s.story.battle.step;
-      if (step === "ask" || step === "command" || step === "act" || step === "foe" || step === "miss" || step === "intro") return true;
+      if (step === "ask" || step === "command" || step === "act" || step === "foe" || step === "miss" || step === "intro" || step === "flee") return true;
     }
     return !!(s.quiz && s.quiz.phase === "ask");
   }

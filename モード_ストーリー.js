@@ -190,7 +190,10 @@
     story.last = dojo.id;
     armGrade();
     app.userPersist();
-    if (seen) wait(800, beginAsk);
+    if (seen) wait(800, function () {
+      var battle = run().battle;
+      if (battle && battle.step === "intro") beginAsk();
+    });
     app.render();
   }
 
@@ -204,6 +207,7 @@
   function introNext() {
     var b = run().battle;
     if (!b || b.step !== "intro") return;
+    stopClock();
     var page = (b.introPage || 0) + 1;
     if (firstBattle() && page <= BATTLE_TIPS.length) {
       b.introPage = page;
@@ -385,7 +389,29 @@
     });
   }
 
-  function finish(win) {
+  function canFlee(b) {
+    return !!b && (b.step === "ask" || b.step === "miss" || b.step === "command");
+  }
+
+  function askFlee() {
+    var b = run().battle;
+    if (!canFlee(b)) return;
+    b.fleeFrom = b.step;
+    b.step = "flee";
+    b.message = "にげるか？";
+    app.render();
+  }
+
+  function cancelFlee() {
+    var b = run().battle;
+    if (!b || b.step !== "flee") return;
+    b.step = b.fleeFrom || "ask";
+    b.fleeFrom = "";
+    b.message = "";
+    app.render();
+  }
+
+  function finish(win, fled) {
     stopClock();
     var screen = run();
     var b = screen.battle;
@@ -394,7 +420,7 @@
     var story = save();
     var id = dojo.id;
     var first = !(story.cleared[id] && story.cleared[id].wins >= 1);
-    screen.outcome = win ? "win" : "lose";
+    screen.outcome = win ? "win" : (fled ? "flee" : "lose");
     screen.phase = "result";
     if (win) {
       var gain = 40;
@@ -504,7 +530,10 @@
     if (b.step === "intro") {
       var story = save();
       var seen = (story.cleared[screen.dojoId] && story.cleared[screen.dojoId].wins) || story.lossStreak[screen.dojoId];
-      if (seen) wait(800, beginAsk);
+      if (seen) wait(800, function () {
+        var battle = run().battle;
+        if (battle && battle.step === "intro") beginAsk();
+      });
     } else if (b.pending === "foe") foeTurn();
     else if (b.pending === "next") beginAsk();
     else if (b.pending === "win") finish(true);
@@ -801,20 +830,37 @@
     ]);
   }
 
-  // 技の窓はいつも出しておき、正解した直後だけ押せる
+  function moveCommand(delta) {
+    var b = run().battle;
+    var next = b.command;
+    var i;
+    for (i = 0; i < 4; i += 1) {
+      next = (next + delta + 4) % 4;
+      if (next === 2 && b.hero.heals <= 0) continue;
+      b.command = next;
+      return;
+    }
+  }
+
+  // 技の窓はいつも出しておき、こうげき・ぼうぎょ・かいふくは正解した直後だけ押せる。にげるは問題の途中でも押せる
   function commandButtons() {
     var b = run().battle;
-    var active = b.step === "command";
-    var labels = ["こうげき", "ぼうぎょ", "かいふく"];
+    var labels = ["こうげき", "ぼうぎょ", "かいふく", "にげる"];
     return labels.map(function (label, index) {
+      var flee = index === 3;
+      var active = flee ? canFlee(b) : b.step === "command";
       var disabled = !active || (index === 2 && b.hero.heals <= 0);
       var text = label + (index === 2 ? "（" + b.hero.heals + "）" : "");
-      var picked = active && b.command === index;
+      var picked = b.step === "command" && b.command === index;
       return h("button", {
         type: "button",
         className: "ui-btn cmd" + (picked ? " picked" : ""),
         disabled: disabled,
-        onClick: function () { b.command = index; heroAct(index === 0 ? "attack" : index === 1 ? "guard" : "heal"); }
+        onClick: function () {
+          if (flee) { askFlee(); return; }
+          b.command = index;
+          heroAct(index === 0 ? "attack" : index === 1 ? "guard" : "heal");
+        }
       }, [
         h("span", { className: "cmd-mark", "aria-hidden": "true", text: picked ? "▶" : "" }),
         h("span", { text: text })
@@ -851,7 +897,8 @@
     var foeDot = stage.querySelector(".foe .dot");
     if (dojo.master.scale && foeDot) foeDot.className += " big";
     var panel = [];
-    if (b.step === "ask" || b.step === "miss" || b.step === "command") {
+    var quizStep = b.step === "flee" ? b.fleeFrom : b.step;
+    if (quizStep === "ask" || quizStep === "miss" || quizStep === "command") {
       if (quiz) {
         var askNodes = ui.questionNodes(quiz);
         if (longChoices(quiz) && handScreen()) {
@@ -874,6 +921,12 @@
     }
     panel.push(h("p", { className: "story-line", id: "story-message", text: b.message || "" }));
     if (b.step === "intro") panel.push(ui.button("つづける", "main", introNext, { id: "intro-next" }));
+    if (b.step === "flee") {
+      panel.push(h("div", { className: "acts" }, [
+        ui.button("はい", "main", function () { finish(false, true); }, { id: "flee-yes" }),
+        ui.button("いいえ", "sub", cancelFlee, { id: "flee-no" })
+      ]));
+    }
     var section = h("section", { className: "view story story-battle" }, [
       h("div", { className: "story-window" }, [
         h("div", { className: "story-field" }, [
@@ -896,6 +949,7 @@
     var screen = run();
     var dojo = findDojo(screen.dojoId);
     var win = screen.outcome === "win";
+    var fled = screen.outcome === "flee";
     var misses = (screen.battle && screen.battle.misses) || [];
     var actions = [
       ui.button("もう一度", "main", function () { startBattle(dojo, !!(screen.battle && screen.battle.advanced)); }, { id: "again-fight" }),
@@ -910,7 +964,7 @@
     }
     return h("section", { className: "view story" }, [
       h("div", { className: "story-window" }, [
-        h("div", { className: "story-title", text: win ? "勝ち" : "負け" }),
+        h("div", { className: "story-title", text: win ? "勝ち" : fled ? "にげた" : "負け" }),
         h("p", { className: "story-line", text: win ? dojo.master.win : dojo.master.lose }),
         h("p", { text: win ? ("ストーリー経験値 +" + screen.gain + "　Lv " + level()) : kokoroMarks(dojo.id) }),
         h("div", { className: "acts" }, actions)
@@ -963,10 +1017,24 @@
       return true;
     }
     if (screen.phase !== "battle" || !b) return false;
-    if (b.step === "ask") return false;
-    if (b.step === "miss") return false;
     // ボタンに合わせて押した Enter は、そのボタンの操作にする
     if ((event.key === "Enter" || event.key === " ") && event.target && event.target.tagName === "BUTTON") return false;
+    if (b.step === "flee") {
+      if (event.key === "Enter" || event.key === " ") finish(false, true);
+      else if (event.key === "Escape") cancelFlee();
+      return true;
+    }
+    // にげるだけは、問題の途中でも 4 キーで受け付ける
+    if ((b.step === "ask" || b.step === "miss") && event.key === "4") {
+      var quizNow = state().quiz;
+      var keyCount = quizNow && quizNow.choiceItems ? quizNow.choiceItems.length : 0;
+      if (!keyCount && quizNow && quizNow.question && quizNow.question.type === "bug_line") keyCount = String(quizNow.question.code || "").split("\n").length;
+      if (keyCount >= 4) return false;
+      askFlee();
+      return true;
+    }
+    if (b.step === "ask") return false;
+    if (b.step === "miss") return false;
     if (b.step === "intro" || b.step === "act" || b.step === "foe") {
       if (event.key === "Enter" || event.key === " ") {
         if (!skipWait() && b.step === "intro") introNext();
@@ -975,19 +1043,20 @@
       return false;
     }
     if (b.step !== "command") return false;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") b.command = (b.command + 1) % 3;
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") b.command = (b.command + 2) % 3;
-    else if (event.key >= "1" && event.key <= "3") {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") moveCommand(1);
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") moveCommand(-1);
+    else if (event.key >= "1" && event.key <= "4") {
       var index = Number(event.key) - 1;
+      if (index === 3) { askFlee(); return true; }
       if (index === 2 && b.hero.heals <= 0) return true;
       heroAct(index === 1 ? "guard" : index === 2 ? "heal" : "attack");
       return true;
     }
     else if (event.key === "Enter" || event.key === " ") {
+      if (b.command === 3) { askFlee(); return true; }
       heroAct(b.command === 1 ? "guard" : b.command === 2 ? "heal" : "attack");
       return true;
     } else return false;
-    if (b.command === 2 && b.hero.heals <= 0) b.command = 0;
     app.render();
     return true;
   };

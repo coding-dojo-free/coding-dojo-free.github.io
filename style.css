@@ -1064,10 +1064,13 @@ br.phone-only { display: none; }
 .story-battle #intro-next,
 .story-battle #next-button { flex: none; }
 .story-battle .story-window { overflow: hidden; }
-.story-battle .story-ask { flex: 0 1 auto; min-height: min(120px, 100%); max-height: none; overflow: auto; }
+.story-battle .story-ask { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
 .story-battle .story-commands { order: 1; }
 .story-battle #story-message { order: 2; }
-.story-battle #intro-next { order: 3; }
+.story-battle #intro-next,
+.story-battle .acts { order: 3; flex: none; }
+.story-battle .acts { flex-direction: row; width: 100%; gap: 8px; padding: 0; }
+.story-battle .acts .ui-btn { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; }
 .story-battle .story-stage,
 .story-battle:has(.choices.stack) .story-stage { min-height: 0; height: auto; padding: 2px 12px; overflow: visible; }
 .story-battle .story-stage .dot,
@@ -1115,7 +1118,7 @@ br.phone-only { display: none; }
   border: 2px solid #fff; border-radius: 2px; background: #000; color: #fff; box-shadow: none;
 }
 .story-battle .story-commands {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 4px 8px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; padding: 4px 8px;
   border: 3px solid #fff; border-radius: 2px; background: #000; color: #fff;
   box-shadow: inset 0 0 0 3px #000, inset 0 0 0 5px #fff;
 }
@@ -1127,7 +1130,7 @@ br.phone-only { display: none; }
 }
 .story-battle .story-commands .ui-btn .cmd-mark { flex: none; width: 1em; text-align: center; }
 @media (max-width: 799px), (max-aspect-ratio: 1/1) {
-  .story-battle .story-commands { grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 4px 6px; }
+  .story-battle .story-commands { grid-template-columns: 1fr 1fr; justify-content: stretch; padding: 4px 6px; }
   .story-battle .story-commands .ui-btn { padding: 2px; font-size: min(17px, 3.8vw); }
 }
 .story-battle .story-commands .ui-btn:disabled { color: #6a6a6a; }
@@ -1172,7 +1175,7 @@ br.phone-only { display: none; }
 @media (max-width: 799px) and (max-height: 700px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .story-battle .story-ask,
   .story-battle:has(.choices.stack) .story-ask {
-    flex: 0 1 auto; min-height: min(110px, 100%); overflow: auto;
+    flex: 1 1 auto; min-height: 0; overflow: auto;
   }
   .story-battle .story-stage .dot,
   .story-battle:has(.choices.stack) .story-stage .dot { width: 44px; }
