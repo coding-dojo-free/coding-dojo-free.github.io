@@ -80,6 +80,43 @@
     return found ? found.name : (story.heroName || "ハジメ");
   }
 
+  // 読み終えた章の道場(章の無い入門の門を含む)で、まだ突破していない最初の道場
+  function readyDojo() {
+    if (!window.StoryCalc || !window.STORY_DOJOS) return null;
+    var story = state().save.story;
+    if (!story) return null;
+    var read = (state().save.book && state().save.book.read) || [];
+    var chapters = (window.REFERENCE_BOOK_NEW && window.REFERENCE_BOOK_NEW.chapters) || [];
+    var questionsOf = function (dojo) { return (dojo.questionIds || []).map(app.questionById).filter(Boolean); };
+    var list = STORY_DOJOS.filter(function (dojo) { return dojo.kind !== "side"; }).sort(function (a, b) { return a.order - b.order; })
+      .concat(STORY_DOJOS.filter(function (dojo) { return dojo.kind === "side"; }));
+    return list.filter(function (dojo) {
+      if (StoryCalc.markOf(story, STORY_DOJOS, dojo, questionsOf) !== "挑める") return false;
+      var chapter = chapters.filter(function (item) { return item.id === dojo.book; })[0];
+      if (!chapter) return !dojo.book;
+      return (chapter.sections || []).every(function (section) { return read.indexOf(section.id) >= 0; });
+    })[0] || null;
+  }
+
+  // 今日の1歩。復習 → 読みかけの節 → 読んだ章の道場 → 次に読む節、の順で1つだけ
+  function todayStep(due) {
+    if (due) return { text: "復習 " + due + "問", run: function () { app.startTraining(true); } };
+    var book = app.views.book && app.views.book.nextRead ? app.views.book.nextRead() : null;
+    if (book && book.kind === "resume") return { text: book.label + "のつづきを読む", run: function () { app.views.book.openSection(book.id); } };
+    var dojo = readyDojo();
+    if (dojo && app.views.story) return { text: dojo.name + "に挑む", run: function () { app.views.story.openDojo(dojo.id); } };
+    if (book) return { text: book.label + "を読む", run: function () { app.views.book.openSection(book.id); } };
+    return null;
+  }
+
+  function todayButton(step) {
+    if (!step) return null;
+    return h("div", { className: "today-step" }, [
+      h("p", { className: "today-label", text: "今日の1歩" }),
+      ui.button(step.text, "main", function () { sound.play("go"); step.run(); }, { id: "today-step" })
+    ]);
+  }
+
   function extraButton(id, title, note, color, run) {
     var pics = { "story-open": "story", "mode-dict": "dict", "book-open": "book" };
     var node = h("button", { type: "button", className: "ui-btn mode-btn", id: id }, [
@@ -116,7 +153,7 @@
         h("h1", { className: "hidden-title", text: "コーディング道場" }),
         h("div", { className: "rank", id: "rank", text: app.rankName() })
       ]),
-      Object.keys(save.progress || {}).length ? null : h("p", { className: "first-banner", id: "first-banner", text: "まずは、ストーリーの入門の門から始めよう" }),
+      todayButton(todayStep(due)),
       h("div", { className: "modes" }, [story, bookBtn].concat(MODES.map(modeButton))),
       h("div", { className: "foot" }, [
         save.settings.showStreak ? h("div", { className: "badge goal" }, [document.createTextNode("連続 " + (alive ? streak.count : 0) + " 日")]) : null,

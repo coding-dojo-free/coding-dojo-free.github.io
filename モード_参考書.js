@@ -1,5 +1,5 @@
 /* 参考書。目次、章の扉、節を読む。状態は appState から描く。
-   古い参考書(REFERENCE_BOOK)と、作り直した章(REFERENCE_BOOK_NEW)を一つの目次に並べる。 */
+   完全版は作り直した章(REFERENCE_BOOK_NEW)だけを並べる。無料版は古い参考書(REFERENCE_BOOK)の序章と1章を使う。 */
 (function () {
   var app = window.StudyApp;
   var ui = window.StudyUI;
@@ -52,7 +52,7 @@
           placed[fresh.id] = true;
           list.push({ part: freshPart(fresh), chapter: fresh, fresh: true });
         });
-        if (!gone[chapter.id]) list.push({ part: PART_REST, chapter: chapter, fresh: false });
+        if (!gone[chapter.id]) list.push({ part: newChapters().length ? PART_REST : part, chapter: chapter, fresh: false });
         newChapters().forEach(function (fresh) {
           if (fresh.after !== chapter.id || placed[fresh.id]) return;
           placed[fresh.id] = true;
@@ -726,7 +726,34 @@
     var now = run();
     return "book:" + now.phase + ":" + now.chapterId + ":" + now.sectionId + ":" + (now.tried ? 1 : 0);
   };
+  // ホームの「今日の1歩」に出す節。読みかけの節が先、なければ次に読む節
+  function stepLabel(chapter, section) {
+    var index = (chapter.sections || []).indexOf(section);
+    var match = /^(\d+)章/.exec(chapter.title || "");
+    if (match) return match[1] + "章" + (index + 1) + "節";
+    return (chapter.title || "") + " " + (index + 1) + "節";
+  }
+
+  function nextRead() {
+    var read = readIds();
+    var last = saved().last;
+    var found = null;
+    newChapters().forEach(function (chapter) {
+      (chapter.sections || []).forEach(function (section) {
+        if (section.id === last && read.indexOf(last) < 0) found = { kind: "resume", id: section.id, label: stepLabel(chapter, section) };
+      });
+    });
+    if (found) return found;
+    newChapters().forEach(function (chapter) {
+      (chapter.sections || []).forEach(function (section) {
+        if (!found && read.indexOf(section.id) < 0) found = { kind: "next", id: section.id, label: stepLabel(chapter, section) };
+      });
+    });
+    return found;
+  }
+
   viewBook.open = openToc;
+  viewBook.nextRead = nextRead;
   viewBook.openChapter = openChapter;
   viewBook.openSection = openSection;
   viewBook.lessonOf = lessonOf;

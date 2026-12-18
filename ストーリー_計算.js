@@ -12,6 +12,7 @@
     { id: "d06", name: "関所道場", hp: 54, atk: 16, acc: 0.66, heals: 2, charge: 0.25, recommend: 8, reward: 110 },
     { id: "s-ai", name: "からくり道場", hp: 58, atk: 17, acc: 0.68, heals: 2, charge: 0.25, recommend: 9, reward: 120 },
     { id: "s-py", name: "蛇道場", hp: 62, atk: 17, acc: 0.69, heals: 2, charge: 0.25, recommend: 9, reward: 130 },
+    { id: "d10b", name: "おさらい道場", hp: 66, atk: 17, acc: 0.69, heals: 2, charge: 0.25, recommend: 9, reward: 150 },
     { id: "d11", name: "総本山", hp: 72, atk: 18, acc: 0.70, heals: 2, charge: 0.30, recommend: 10, reward: 200 }
   ];
 
@@ -208,7 +209,7 @@
   }
 
   function runTable(rng, times) {
-    var levels = [2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 9, 9];
+    var levels = [2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 9, 9, 9];
     var rates = [0.5, 0.6, 0.7, 0.8];
     return MAIN.map(function (foe, index) {
       var row = { name: foe.name, level: levels[index], rates: {}, asked: 0 };

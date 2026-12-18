@@ -496,8 +496,12 @@
     return { stars: "★", label: "まだ厳しい" };
   }
 
-  function actionRow(button, caption) {
-    return h("div", { className: "dojo-action" }, [button, caption ? h("small", { text: caption }) : null]);
+  function actionRow(button, caption, flag) {
+    return h("div", { className: "dojo-action" + (flag ? " first" : "") }, [
+      flag ? h("em", { className: "dojo-first", text: flag }) : null,
+      button,
+      caption ? h("small", { text: caption }) : null
+    ]);
   }
 
   function open() {
@@ -772,6 +776,47 @@
     }, { id: "mercy" });
   }
 
+  // 道場に合う参考書の章。読んだ節と、節の3問の正解数を数える
+  function bookChapterOf(dojo) {
+    var book = window.REFERENCE_BOOK_NEW;
+    if (!dojo || !dojo.book || !book || !Array.isArray(book.chapters)) return null;
+    return book.chapters.filter(function (chapter) { return chapter.id === dojo.book; })[0] || null;
+  }
+
+  function bookReadIds() {
+    var book = state().save.book;
+    return book && Array.isArray(book.read) ? book.read : [];
+  }
+
+  function chapterUnread(dojo) {
+    var chapter = bookChapterOf(dojo);
+    if (!chapter) return false;
+    var read = bookReadIds();
+    return (chapter.sections || []).some(function (section) { return read.indexOf(section.id) < 0; });
+  }
+
+  function sectionRows(dojo) {
+    var chapter = bookChapterOf(dojo);
+    if (!chapter) return [];
+    var read = bookReadIds();
+    var progress = state().save.progress || {};
+    var rows = (chapter.sections || []).map(function (section, index) {
+      var quiz = section.quiz || [];
+      var right = quiz.filter(function (id) { return progress[id] && progress[id].correct >= 1; }).length;
+      var done = read.indexOf(section.id) >= 0;
+      var node = h("button", { type: "button", className: "dojo-section" + (done ? " done" : ""), id: "dojo-sec-" + section.id }, [
+        h("span", { className: "dojo-section-mark", text: done ? "読んだ" : "まだ" }),
+        h("span", { className: "dojo-section-name", text: (index + 1) + ". " + section.title }),
+        h("small", { text: quiz.length ? right + " / " + quiz.length + "問" : "" })
+      ]);
+      node.addEventListener("click", function () {
+        if (app.views.book && app.views.book.openSection) app.views.book.openSection(section.id);
+      });
+      return node;
+    });
+    return [h("h2", { className: "dojo-label", text: "参考書の節" })].concat([h("div", { className: "dojo-sections" }, rows)]);
+  }
+
   function viewDojo() {
     var dojo = findDojo(run().dojoId) || dojos()[0];
     if (!dojo) return h("section", { className: "view story" }, [h("p", { text: "道場がない。" })]);
@@ -780,10 +825,21 @@
     var mood = calc.feel(level(), dojo.recommend);
     var feel = feelParts(mood);
     var rows = [];
-    if (mark !== "鍵" && !preparing) {
-      rows.push(actionRow(ui.button("道場破りに挑む", "main", function () { startBattle(dojo, false); }, { id: "fight" }), "師範とクイズで勝負"));
+    // 章をまだ読み終えていない道場は、読む方を先に出す
+    var readFirst = canPractice(dojo) && chapterUnread(dojo);
+    var fightRow = mark !== "鍵" && !preparing
+      ? actionRow(ui.button("道場破りに挑む", readFirst ? "sub" : "main", function () { startBattle(dojo, false); }, { id: "fight" }), "師範とクイズで勝負")
+      : null;
+    var practiceRow = canPractice(dojo)
+      ? actionRow(ui.button("修行する", readFirst ? "main" : "lime", function () { openLessonMenu(dojo); }, { id: "practice" }), "読んで学ぶ・練習する", readFirst ? "まずはここから" : "")
+      : null;
+    if (readFirst) {
+      rows.push(practiceRow);
+      if (fightRow) rows.push(fightRow);
+    } else {
+      if (fightRow) rows.push(fightRow);
+      if (practiceRow) rows.push(practiceRow);
     }
-    if (canPractice(dojo)) rows.push(actionRow(ui.button("修行する", "lime", function () { openLessonMenu(dojo); }, { id: "practice" }), "読んで学ぶ・練習する"));
     if ((save().cleared[dojo.id] && save().cleared[dojo.id].wins >= 1) && (dojo.advancedIds || []).length && !preparing) {
       rows.push(actionRow(ui.button("上級の札", "sub", function () { startBattle(dojo, true); }, { id: "advanced" }), "いまより強い問題で勝負"));
     }
@@ -805,12 +861,13 @@
       tip,
       h("h2", { className: "dojo-label", text: "この道場で学ぶこと" }),
       h("p", { className: "dojo-theme", text: dojo.theme }),
-      h("p", { className: "dojo-theme", text: lessonProgressText(dojo) || dojo.chapter || "" }),
+      h("p", { className: "dojo-theme", text: lessonProgressText(dojo) || dojo.chapter || "" })
+    ].concat(sectionRows(dojo), [
       h("div", { className: "dojo-feel" }, [
         h("p", {}, [h("b", { text: "勝ちやすさ" }), document.createTextNode("　" + feel.stars + "　" + feel.label)]),
         h("p", { text: "いまの Lv " + level() + "　/　この道場のめやす Lv " + dojo.recommend })
       ])
-    ];
+    ]);
     if (mood === "厳しい") notes.push(h("p", { className: "dojo-warn", text: "修行で Lv を上げると、勝ちやすくなる。" }));
     if (preparing) notes.push(h("p", { text: "準備中。修行を 10 問こなすと、次の道場が開く。（" + (save().practice[dojo.id] || 0) + " / 10）" }));
     notes.push(kokoroBlock(dojo.id));
@@ -1095,7 +1152,18 @@
       ], fx.isCalm() ? 100 : 400);
     }
   };
+  // ホームから、道場の画面を直接開く
+  function openDojo(id) {
+    open();
+    if (run().phase === "battle") return;
+    if (!save().prologueSeen) return;
+    run().phase = "dojo";
+    run().dojoId = id;
+    app.render();
+  }
+
   viewStory.open = open;
+  viewStory.openDojo = openDojo;
   viewStory.resume = resume;
   viewStory.backFromTraining = backFromTraining;
   viewStory.onBattleGrade = onBattleGrade;
