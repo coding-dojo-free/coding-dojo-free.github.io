@@ -197,6 +197,11 @@
     app.render();
   }
 
+  // タッチの端末には数字キーが無いので、ボタンの話だけにする
+  function touchDevice() {
+    return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  }
+
   var BATTLE_TIPS = [
     "ボタンか数字キーで答える。正解すると技を選べる。",
     "ぼうぎょは相手の次の一撃を半分にし、次のこうげきが強くなる。",
@@ -212,6 +217,7 @@
     if (firstBattle() && page <= BATTLE_TIPS.length) {
       b.introPage = page;
       b.message = BATTLE_TIPS[page - 1];
+      if (page === 1 && touchDevice()) b.message = "ボタンを押して答える。正解すると技を選べる。";
       app.render();
       return;
     }

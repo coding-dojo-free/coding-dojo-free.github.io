@@ -458,7 +458,7 @@ button.more { align-self: flex-start; min-height: 44px; border: 0; background: n
 
 
 @media (max-width: 799px), (max-aspect-ratio: 1/1) {
-  .hud { gap: 8px; padding: 0 10px; font-size: 14px; } .hud b { font-size: 13px; }
+  .hud { gap: 8px; padding: 0 10px; font-size: 14px; } .hud b { font-size: 14px; }
   .home { padding: 0 14px 12px; } .over { inset: -40px 0 0; overflow: auto; }
   .banner.quiet { font-size: 50px; -webkit-text-stroke-width: 12px; } .banner.small-banner { font-size: 44px; -webkit-text-stroke-width: 12px; }
   .result-box { gap: 12px; width: 100%; } .notes { padding: 6px 14px; font-size: 15px; } .score { padding: 6px 14px; }
@@ -513,7 +513,7 @@ br.phone-only { display: none; }
   .switch { font-size: 16px; }
   .switch span { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
   .hud { height: 48px; min-height: 48px; }
-  .hud b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .hud b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
   .hud .mode { flex: none; padding: 1px 8px; white-space: nowrap; font-size: 13px; }
   .hud .load-line { white-space: normal; }
   .hud button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
@@ -605,7 +605,7 @@ br.phone-only { display: none; }
   .modes { flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(44px, 1fr)); gap: 8px; }
   .mode-btn { min-height: 44px; padding: 4px; border-radius: 16px; gap: 0; }
   .mode-btn strong { font-size: 15px; white-space: normal; }
-  .mode-btn small { font-size: 11px; line-height: 1.2; }
+  .mode-btn small { font-size: 13px; line-height: 1.2; }
   .mode-btn svg { width: 32px; height: 32px; }
   .foot { flex-wrap: nowrap; gap: 8px; padding-top: 6px; min-height: 0; }
   .badge { flex: 1 1 auto; min-height: 44px; font-size: 13px; padding: 2px 8px; }
@@ -652,7 +652,7 @@ br.phone-only { display: none; }
 
 /* ---- タイトル画面 ---- */
 .view.title { overflow: hidden; background: transparent; }
-.title-rain { position: absolute; inset: 0; pointer-events: none; }
+.title-rain { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } /* 第12弾 C9: 飾りが画面の外へ出ないようにする */
 .title-rain i {
   position: absolute; top: -12%; font-style: normal; font: 700 calc(var(--u) * 26) / 1 var(--num); color: var(--ink);
   background: var(--c); border: calc(var(--u) * 3) solid var(--line); border-radius: calc(var(--u) * 10);
@@ -977,10 +977,10 @@ br.phone-only { display: none; }
   background: var(--accent-y); border: 4px solid var(--line); border-radius: 12px;
 }
 
-/* 本文中の用語。見た目はそのまま、押せる範囲だけ縦に広げる */
+/* 本文中の用語。見た目はそのまま、押せる範囲だけ縦に広げる(第12弾 C8: 左右には広げない。行の外へはみ出すため) */
 .term-inline { position: relative; }
 .term-inline::after {
-  content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px;
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px;
   transform: translateY(-50%);
 }
 
@@ -1029,7 +1029,7 @@ br.phone-only { display: none; }
     width: 100%; min-width: 0; max-width: 100%; height: auto; min-height: 48px;
     padding: 6px 4px; font-size: 13px; line-height: 1.25; white-space: normal;
   }
-  .dojo-actions .dojo-action small { text-align: center; font-size: 12px; line-height: 1.3; }
+  .dojo-actions .dojo-action small { text-align: center; font-size: 14px; line-height: 1.3; }
   .story-ask[data-more="1"] { box-shadow: inset 0 -16px 12px -12px rgba(42, 24, 72, .45); }
 }
 
@@ -1275,7 +1275,7 @@ br.phone-only { display: none; }
   .view.story:not(.story-battle) .dojo-actions .dojo-action .ui-btn {
     width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 4px; font-size: 14px; line-height: 1.25; white-space: normal;
   }
-  .view.story:not(.story-battle) .dojo-actions .dojo-action small { text-align: center; font-size: 12px; line-height: 1.3; }
+  .view.story:not(.story-battle) .dojo-actions .dojo-action small { text-align: center; font-size: 14px; line-height: 1.3; }
   .view.story:not(.story-battle) .scroll-actions { flex-direction: row; width: 100%; padding: 0 8px 6px; }
   .view.story:not(.story-battle) .scroll-actions > .ui-btn { flex: 1 1 0; width: auto; min-width: 0; }
 }
@@ -1285,4 +1285,34 @@ br.phone-only { display: none; }
   .today-step { flex-direction: row; align-items: center; gap: 10px; margin-bottom: 6px; }
   .today-label { flex: none; }
   .today-step .ui-btn { flex: 1; min-height: 40px; padding: 4px 12px; font-size: 16px; }
+}
+
+/* 第12弾 C1: スマホ横向きの参考書。帯と上下のバーを細くして、本文の見える高さを広げる */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  #stage:has(.book-nav) .hud { height: 36px; min-height: 36px; }
+  #stage:has(.book-nav) .hud button { width: 40px; height: 34px; min-width: 40px; min-height: 34px; }
+  .view.story:has(.book-nav) { padding: 2px 6px; }
+  .story-window:has(.book-nav) { gap: 2px; border-width: 3px; }
+  .view.story:not(.story-battle) .story-window:has(.book-nav) .story-title { min-height: 32px; height: 32px; padding: 0 12px; font-size: 15px; }
+  .view.story:not(.story-battle) .story-window:has(.book-nav) .story-title .dot { width: 28px; height: 28px; }
+  .view.story .story-window:has(.book-nav) .acts.book-nav { flex-wrap: nowrap; padding: 2px 8px 4px; gap: 6px; }
+  .view.story .story-window:has(.book-nav) .acts.book-nav .ui-btn { min-height: 40px; height: 40px; padding: 0 10px; font-size: 15px; }
+}
+
+/* 第12弾 C2: 道場破り(スマホ縦)。顔と体力は上、メッセージは真ん中、選択肢と技の窓は下に寄せて、縦いっぱいに使う */
+@media (max-aspect-ratio: 1/1) {
+  .story-battle:not(:has(.story-ask)) .story-stage .dot { width: 96px; }
+  .story-battle:not(:has(.story-ask)) #story-message { margin-top: auto; margin-bottom: auto; }
+  .story-battle .story-ask { display: flex; flex-direction: column; }
+  .story-battle .story-ask .choices { margin-top: auto; }
+  .story-battle:has(.story-ask) #story-message:empty { display: none; }
+}
+
+/* 第12弾 C7: 辞書(スマホ)の分野の札。右端をぼかして続きがあると見せ、最後の札はぼかしの手前まで送れるようにする */
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  .view.terms .tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+  }
+  .view.terms .tabs::after { content: ""; flex: none; width: 36px; }
 }
