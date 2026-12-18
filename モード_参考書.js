@@ -440,7 +440,15 @@
     return list.concat(section.summary || [], [section.next]).filter(function (line) { return typeof line === "string" && line; });
   }
 
-  // 章で初めて出た用語にだけ、用語集の短い説明を添える
+  // 章で初めて出た用語にだけ、用語集の短い説明を添える。
+  // 説明が20字より長い言葉は添えない(押せば辞書で読める)。囲みと見出しの中にも添えない
+  var GLOSS_MAX = 20;
+  function glossOf(name) {
+    var term = termByName(name);
+    if (!term || !term.short || term.short.length > GLOSS_MAX) return "";
+    return term.short;
+  }
+
   function termWriter(item) {
     var chapter = item.chapter;
     var map = termMap(chapter);
@@ -450,15 +458,16 @@
         pieces(line, map).forEach(function (piece) { if (piece.name) seen[piece.name] = true; });
       });
     });
-    return function (parent, text) {
+    return function (parent, text, plain) {
       pieces(text, map).forEach(function (piece) {
         if (!piece.name) { parent.appendChild(document.createTextNode(piece.text)); return; }
         parent.appendChild(h("button", {
           type: "button", className: "term-inline", text: piece.text,
           onClick: function () { app.openTerm(piece.name); }
         }));
-        var term = termByName(piece.name);
-        if (!seen[piece.name] && term) parent.appendChild(h("span", { className: "book-gloss", text: "（" + term.short + "）" }));
+        if (plain) return;
+        var gloss = glossOf(piece.name);
+        if (!seen[piece.name] && gloss) parent.appendChild(h("span", { className: "book-gloss", text: "（" + gloss + "）" }));
         seen[piece.name] = true;
       });
       return parent;
@@ -618,20 +627,24 @@
     var index = 0;
     list.forEach(function (entry, i) { if (entry.section.id === section.id) index = i; });
     var body = [
-      h("p", { className: "book-kicker", text: chapter.title + "　" + (item.index + 1) + "節 / " + chapter.sections.length + "節" }),
+      h("p", { className: "book-kicker", text: (item.index + 1) + "節 / " + chapter.sections.length + "節" }),
       h("h2", { className: "book-title" }, [document.createTextNode(section.title || "")].concat(section.subtitle ? [h("small", { text: "― " + section.subtitle })] : []))
     ];
     body.push(card("この節でできること", [para(section.goal, "book-goal")]));
     body.push(card("こんなとき", (section.scene || []).map(function (text) { return para(text); })));
-    body.push(card("ひとことで", [write(h("div", { className: "book-point" }), section.point)]
+    body.push(card("ひとことで", [write(h("div", { className: "book-point" }), section.point, true)]
       .concat((section.analogy || []).map(function (text) { return para(text); }))
       .concat([para(section.limit, "book-limit")])));
     if ((section.flow || []).length) {
       body.push(card("流れ", [h("ol", { className: "book-steps" }, section.flow.map(function (step) {
-        return h("li", {}, [write(h("b", {}), step.title), write(h("span", {}), step.text)]);
+        return h("li", {}, [write(h("b", {}), step.title, true), write(h("span", {}), step.text)]);
       }))]));
     }
     var code = section.code;
+    if (code && code.result && code.result.kind === "ai") {
+      body.push(card("頼みと返答", [resultNode(code, false)].concat((code.after || []).map(function (text) { return para(text); }))));
+      code = null;
+    }
     if (code) {
       var count = (code.lines || []).length;
       var kind = code.result && code.result.kind;
@@ -669,7 +682,7 @@
       var trips = [];
       section.trips.forEach(function (trip) {
         trips.push(h("div", { className: "book-bad" }, [
-          write(h("b", {}), trip.bad),
+          write(h("b", {}), trip.bad, true),
           trip.code ? h("code", { className: "book-bad-code", text: trip.code }) : null,
           write(h("p", {}), "→ " + trip.looks)
         ]));
@@ -702,7 +715,7 @@
     var actions = [
       ui.button("章の扉へ", "sub", function () { openChapter(chapter.id); }, { id: "book-door" })
     ].concat(navButtons(list, index, item));
-    return shell(section.title, body, actions, "book-" + section.id, "book-nav");
+    return shell(chapter.title, body, actions, "book-" + section.id, "book-nav");
   }
 
   // 辞書から「この言葉を習う節」を引く。対応は表示のときに作り直した章から作る
