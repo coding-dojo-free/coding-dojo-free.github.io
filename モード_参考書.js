@@ -604,7 +604,7 @@
     var text = String(mark || "");
     if (/^[。、をにはがのでとやもへ]$/.test(text)) return false;
     if (/[0-9０-９]/.test(text) && /^[0-9０-９.．、 ]+$/.test(text)) return false;
-    return /[A-Za-z0-9<>{}()[\]=.#$/\\:;'\"_\-]/.test(text);
+    return /[A-Za-z0-9<>{}()[\]=.#$/\\:;\x27\x22_\-]/.test(text);
   }
 
   // 見本の行と、下の行が同じ文字なら、同じものを2回出さない
@@ -770,5 +770,20 @@
   viewBook.openChapter = openChapter;
   viewBook.openSection = openSection;
   viewBook.lessonOf = lessonOf;
+  // 辞書に出す「参考書で習った言葉」。読んだ節の words と、参考書に出てくる言葉の全部
+  viewBook.bookWords = function () {
+    var read = readIds();
+    var all = [];
+    var learned = [];
+    newChapters().forEach(function (chapter) {
+      (chapter.sections || []).forEach(function (section) {
+        wordsOf(section).forEach(function (name) {
+          if (all.indexOf(name) < 0) all.push(name);
+          if (read.indexOf(section.id) >= 0 && learned.indexOf(name) < 0) learned.push(name);
+        });
+      });
+    });
+    return { learned: learned, all: all };
+  };
   app.views.book = viewBook;
 })();

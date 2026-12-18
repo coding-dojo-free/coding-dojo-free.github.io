@@ -168,6 +168,11 @@
     app.render();
   }
 
+  function bookWords() {
+    var book = app.views.book;
+    return book && book.bookWords ? book.bookWords() : { learned: [], all: [] };
+  }
+
   function shownTerms() {
     var current = session();
     return sortedTerms().filter(function (term) {
@@ -191,20 +196,32 @@
         });
       }
     }
-    var lastRow = "";
-    terms.forEach(function (term) {
-      var row = rowOf(term);
-      if (row !== lastRow) {
-        lastRow = row;
-        nodes.push(h("h3", { text: row + "行" }));
-      }
-      var mark = STATUS[status(term.name)];
-      nodes.push(h("button", {
-        type: "button", className: "term-row", "data-term": term.name,
-        "aria-pressed": String(session().name === term.name),
-        onClick: function () { choose(term.name); }
-      }, [h("span", { text: term.name }), h("em", { text: mark[0] + " " + mark[1] })]));
-    });
+    // 参考書で習った言葉を先に並べ、習っていない言葉は下にまとめる
+    var learned = bookWords().learned;
+    var first = terms.filter(function (term) { return learned.indexOf(term.name) >= 0; });
+    var rest = terms.filter(function (term) { return learned.indexOf(term.name) < 0; });
+    function addRows(list) {
+      var lastRow = "";
+      list.forEach(function (term) {
+        var row = rowOf(term);
+        if (row !== lastRow) {
+          lastRow = row;
+          nodes.push(h("h3", { text: row + "行" }));
+        }
+        var mark = STATUS[status(term.name)];
+        nodes.push(h("button", {
+          type: "button", className: "term-row", "data-term": term.name,
+          "aria-pressed": String(session().name === term.name),
+          onClick: function () { choose(term.name); }
+        }, [h("span", { text: term.name }), h("em", { text: mark[0] + " " + mark[1] })]));
+      });
+    }
+    if (first.length) {
+      nodes.push(h("h3", { className: "term-group", text: "参考書で習った言葉" }));
+      addRows(first);
+      if (rest.length) nodes.push(h("h3", { className: "term-group", text: "まだ習っていない" }));
+    }
+    addRows(rest);
     return nodes;
   }
 
@@ -234,12 +251,14 @@
 
   function side() {
     var current = session();
-    var all = window.QUESTION_BANK.terms;
-    var steady = all.filter(function (term) { return status(term.name) === "steady"; }).length;
+    var words = bookWords();
+    var names = window.QUESTION_BANK.terms.map(function (term) { return term.name; });
+    var inBook = words.all.filter(function (name) { return names.indexOf(name) >= 0; }).length;
+    var learnedCount = words.learned.filter(function (name) { return names.indexOf(name) >= 0; }).length;
     return h("div", { className: "term-side" + (current.drawer ? " open" : "") }, [
       h("button", { type: "button", className: "ui-btn sub small drawer-button", id: "drawer", text: current.drawer ? "一覧を閉じる" : "用語の一覧を開く", onClick: function () { sound.play("tap"); current.drawer = !current.drawer; app.render(); } }),
       h("div", { className: "term-index ui-panel" }, [
-        h("p", { className: "learned", text: "覚えた用語 " + steady + " / " + all.length }),
+        h("p", { className: "learned", text: "参考書で習った言葉 " + learnedCount + " / " + inBook }),
         tabs(),
         h("input", {
           id: "term-search", type: "search", className: "ui-input", placeholder: "言葉やエラー文", "aria-label": "辞書を検索", value: current.query || "",

@@ -251,7 +251,46 @@
       h("p", { text: app.loadStatusText() }),
       skipped.length ? h("ul", { className: "skip-list" }, skipped.map(function (item) {
         return h("li", { text: item.file + " / " + item.id + " / " + item.reason });
-      })) : null
+      })) : null,
+      checkSection(s)
+    ]);
+  }
+
+  // この版を確かめた印と短いメモ。端末の中の進捗データ(checks)にだけ残し、書き出しの JSON にも入る
+  function checkList(save) {
+    return Array.isArray(save.checks) ? save.checks.filter(function (item) {
+      return item && typeof item === "object" && typeof item.date === "string";
+    }) : [];
+  }
+
+  function checkText(item) {
+    var version = item.version && window.UpdateNotice ? window.UpdateNotice.format(item.version) : (item.version || "");
+    return item.date + (version ? "　" + version : "") + (item.memo ? "　" + item.memo : "");
+  }
+
+  function checkSection(s) {
+    var last = checkList(s.save).slice(-1)[0];
+    var result = h("p", { id: "check-result", text: last ? "前の記録:" + checkText(last) : "まだ記録はない" });
+    var memo = h("textarea", { id: "check-memo", className: "ui-input check-memo", maxlength: "200", rows: "3", placeholder: "気づいたこと(200字まで)", "aria-label": "確かめたときのメモ" });
+    return h("div", {}, [
+      h("h3", { text: "この版の確かめ" }),
+      h("p", { text: "iPhone などで確かめたら押す。メモはこの端末の中だけに残る" }),
+      memo,
+      button("この版を確かめた", "small", function () {
+        var now = new Date();
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        var item = {
+          date: now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()),
+          version: window.APP_VERSION || "",
+          memo: String(memo.value || "").trim().slice(0, 200)
+        };
+        s.save.checks = checkList(s.save).concat([item]).slice(-20);
+        app.userPersist();
+        memo.value = "";
+        result.textContent = "記録した:" + checkText(item);
+        sound.play("ok");
+      }, { id: "check-done" }),
+      result
     ]);
   }
 

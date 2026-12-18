@@ -1316,3 +1316,10 @@ br.phone-only { display: none; }
   }
   .view.terms .tabs::after { content: ""; flex: none; width: 36px; }
 }
+
+/* 第12弾 D3: 辞書の一覧のまとまり(参考書で習った言葉 / まだ習っていない) */
+#term-list h3.term-group { margin: 10px 0 4px; padding: 4px 10px; border-radius: 10px; background: var(--ink); color: var(--white); font-size: 15px; }
+#term-list h3.term-group:first-child { margin-top: 0; }
+
+/* 第12弾 D4: 設定の「この版の確かめ」のメモ欄 */
+.check-memo { display: block; width: 100%; min-height: 72px; margin: 4px 0 8px; padding: 8px 10px; font: 700 16px/1.5 var(--jp); resize: vertical; }
