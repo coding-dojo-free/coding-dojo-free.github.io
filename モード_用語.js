@@ -255,10 +255,12 @@
     var names = window.QUESTION_BANK.terms.map(function (term) { return term.name; });
     var inBook = words.all.filter(function (name) { return names.indexOf(name) >= 0; }).length;
     var learnedCount = words.learned.filter(function (name) { return names.indexOf(name) >= 0; }).length;
+    // 新しい参考書が無い版(無料版)では、前と同じ「覚えた用語」を出す
+    var steady = window.QUESTION_BANK.terms.filter(function (term) { return status(term.name) === "steady"; }).length;
     return h("div", { className: "term-side" + (current.drawer ? " open" : "") }, [
       h("button", { type: "button", className: "ui-btn sub small drawer-button", id: "drawer", text: current.drawer ? "一覧を閉じる" : "用語の一覧を開く", onClick: function () { sound.play("tap"); current.drawer = !current.drawer; app.render(); } }),
       h("div", { className: "term-index ui-panel" }, [
-        h("p", { className: "learned", text: "参考書で習った言葉 " + learnedCount + " / " + inBook }),
+        h("p", { className: "learned", text: inBook ? "参考書で習った言葉 " + learnedCount + " / " + inBook : "覚えた用語 " + steady + " / " + names.length }),
         tabs(),
         h("input", {
           id: "term-search", type: "search", className: "ui-input", placeholder: "言葉やエラー文", "aria-label": "辞書を検索", value: current.query || "",
