@@ -292,11 +292,14 @@ button.more { align-self: flex-start; min-height: 44px; border: 0; background: n
 .book-steps li { counter-increment: step; position: relative; margin: 0 0 8px; padding: 8px 10px 8px 46px; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); line-height: 1.6; }
 .book-steps li::before { content: counter(step); position: absolute; left: 10px; top: 8px; width: 26px; height: 26px; border: 2px solid var(--line); border-radius: 50%; background: var(--cpu); font-weight: 900; font-size: 14px; line-height: 22px; text-align: center; }
 .book-steps b { display: block; }
-.book-browser, .book-picture { margin: 4px 0; border: 3px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.book-browser, .book-picture, .book-term, .book-console, .book-ai { margin: 4px 0; border: 3px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
 .book-browser-bar { padding: 4px 10px; border-bottom: 2px solid var(--line); background: #E9E1CF; font-size: 13px; font-weight: 700; }
 .book-frame { display: block; width: 100%; height: 170px; border: 0; background: #fff; }
 .book-picture-body { padding: 10px 12px; font-family: var(--code); font-size: 15px; }
 .book-picture-body p { margin: 0 0 4px; }
+.book-term-body, .book-console-body { margin: 0; padding: 10px 12px; background: #1E1638; color: #F6E7C1; font-family: var(--code); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.book-ai-label { margin: 8px 12px 0; font-size: 12px; font-weight: 900; }
+.book-ai-prompt, .book-ai-reply { margin: 4px 12px 8px; white-space: pre-wrap; }
 .book-hint { font-size: 14px; color: var(--ink-dim); }
 .book-code { margin: 6px 0; padding: 8px 0; border-radius: 12px; background: #1E1638; color: var(--panel); overflow-x: auto; }
 .book-code-row { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); padding: 4px 12px 8px; border-bottom: 1px dashed rgba(255, 244, 220, .25); }

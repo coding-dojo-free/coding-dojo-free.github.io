@@ -1,6 +1,6 @@
 window.SIMPLE_MODE.add({
   id: "site-meishi",
-  title: "店主の名刺カード",
+  title: "自己紹介カード",
   rank: 1,
   order: 1,
   base: { html: "", css: "body{font-family:sans-serif;margin:16px;}", js: "" },
@@ -12,7 +12,7 @@ window.SIMPLE_MODE.add({
         type: "choice",
         level: 1,
         tags: [],
-        prompt: "店主の名前を、ページでいちばん大きな題にするタグはどれ?",
+        prompt: "自分の名前を、ページでいちばん大きな題にするタグはどれ?",
         choices: ["h1 で名前を書く", "p で名前を書く", "h6 で名前を書く", "button で名前を書く"],
         answer: 0,
         explain: "いちばん大きな題は h1 だ。p は文章、button は押す部品だ。",
@@ -37,7 +37,7 @@ window.SIMPLE_MODE.add({
         type: "choice",
         level: 1,
         tags: [],
-        prompt: "「炭火酒場の店主です。」という紹介を、文章のまとまりにするタグはどれ?",
+        prompt: "「コードを学んでいる。」という紹介を、文章のまとまりにするタグはどれ?",
         choices: ["h1 で紹介を書く", "p で紹介を書く", "ul で紹介を書く", "img で紹介を書く"],
         answer: 1,
         explain: "紹介の文章は p で囲む。題や一覧とは役割が違う。",
@@ -49,10 +49,10 @@ window.SIMPLE_MODE.add({
         terms: ["段落"],
         initialIntervalDays: 0
       },
-      add: { html: "<p>炭火酒場の店主です。</p>", css: "", js: "" },
+      add: { html: "<p>コードを学んでいる。</p>", css: "", js: "" },
       finalCheck: {
-        prompt: "確認だ。「炭火酒場の店主です。」を、文章のタグで1行書いてみよう。",
-        accept: ["<p>炭火酒場の店主です。</p>"]
+        prompt: "確認だ。「コードを学んでいる。」を、文章のタグで1行書いてみよう。",
+        accept: ["<p>コードを学んでいる。</p>"]
       }
     },
     {
@@ -83,7 +83,7 @@ window.SIMPLE_MODE.add({
         type: "choice",
         level: 1,
         tags: [],
-        prompt: "名刺の文字を、茶色に変える指定はどれ?ここで見よう。",
+        prompt: "カードの文字を、茶色に変える指定はどれ?ここで見よう。",
         choices: ["background で文字色を決める", "width で文字色を決める", "margin で文字色を決める", "color で文字色を決める"],
         answer: 3,
         explain: "文字の色は color だ。background は後ろの色だ。",

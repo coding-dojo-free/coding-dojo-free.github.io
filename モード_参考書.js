@@ -33,6 +33,14 @@
     return out;
   }
 
+  var PART_MAIN = { id: "main", title: "本編" };
+  var PART_SIDE = { id: "side", title: "外伝" };
+  var PART_REST = { id: "rest", title: "つづき（作り直し前）" };
+
+  function freshPart(chapter) {
+    return chapter.part === "外伝" ? PART_SIDE : PART_MAIN;
+  }
+
   function chapters() {
     var list = [];
     var gone = replaced();
@@ -42,18 +50,18 @@
         newChapters().forEach(function (fresh) {
           if (fresh.before !== chapter.id || placed[fresh.id]) return;
           placed[fresh.id] = true;
-          list.push({ part: part, chapter: fresh, fresh: true });
+          list.push({ part: freshPart(fresh), chapter: fresh, fresh: true });
         });
-        if (!gone[chapter.id]) list.push({ part: part, chapter: chapter, fresh: false });
+        if (!gone[chapter.id]) list.push({ part: PART_REST, chapter: chapter, fresh: false });
         newChapters().forEach(function (fresh) {
           if (fresh.after !== chapter.id || placed[fresh.id]) return;
           placed[fresh.id] = true;
-          list.push({ part: part, chapter: fresh, fresh: true });
+          list.push({ part: freshPart(fresh), chapter: fresh, fresh: true });
         });
       });
     });
     newChapters().forEach(function (fresh) {
-      if (!placed[fresh.id]) list.push({ part: { id: "new", title: "作り直した章" }, chapter: fresh, fresh: true });
+      if (!placed[fresh.id]) list.push({ part: freshPart(fresh), chapter: fresh, fresh: true });
     });
     return list;
   }
@@ -506,28 +514,57 @@
     return String(text).split(tryIt.from).join(tryIt.to || "");
   }
 
+  function picked(result, tryIt, on, key) {
+    if (on && tryIt && typeof tryIt[key] === "string") return tryIt[key];
+    return swap(result[key] || "", tryIt, on);
+  }
+
   function resultNode(code, on) {
     var result = code.result || {};
     var tryIt = code.tryIt;
+    var bar = function (text) { return h("div", { className: "book-browser-bar", text: text }); };
     if (result.kind === "picture") {
       var lines = on && tryIt && tryIt.picture ? tryIt.picture : (result.lines || []);
       return h("div", { className: "book-picture" }, [
-        h("div", { className: "book-browser-bar", text: result.title || "画面" }),
+        bar(result.title || "画面"),
         h("div", { className: "book-picture-body" }, lines.map(function (line) { return h("p", { text: line }); }))
+      ]);
+    }
+    if (result.kind === "terminal") {
+      var command = picked(result, tryIt, on, "command");
+      var termOut = picked(result, tryIt, on, "out");
+      return h("div", { className: "book-term" }, [
+        bar(result.title || "ターミナル"),
+        h("pre", { className: "book-term-body", text: "$ " + command + (termOut ? "\n" + termOut : "") })
+      ]);
+    }
+    if (result.kind === "console") {
+      return h("div", { className: "book-console" }, [
+        bar(result.title || "出力"),
+        h("pre", { className: "book-console-body", text: picked(result, tryIt, on, "out") })
+      ]);
+    }
+    if (result.kind === "ai") {
+      return h("div", { className: "book-ai" }, [
+        bar(result.title || "AIへの頼み"),
+        h("p", { className: "book-ai-label", text: "渡した文" }),
+        h("p", { className: "book-ai-prompt", text: picked(result, tryIt, on, "prompt") }),
+        h("p", { className: "book-ai-label", text: "返答" }),
+        h("p", { className: "book-ai-reply", text: picked(result, tryIt, on, "reply") })
       ]);
     }
     var html = on && tryIt && typeof tryIt.html === "string" ? tryIt.html : swap(result.html || "", tryIt, on);
     var css = on && tryIt && typeof tryIt.css === "string" ? tryIt.css : swap(result.css || "", tryIt, on);
     var frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "");
-    frame.setAttribute("title", "結果の見た目");
+    frame.setAttribute("title", "見え方");
     frame.className = "book-frame";
     if (result.height) frame.style.height = result.height + "px";
     frame.srcdoc = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>" +
       "body{margin:12px 14px;font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;color:#222;background:#fff;line-height:1.6}" +
       "h1,h2,h3,p,ul{margin:0 0 8px}" + css + "</style></head><body>" + html + "</body></html>";
     return h("div", { className: "book-browser" }, [
-      h("div", { className: "book-browser-bar", text: result.title || "まんぷく食堂のページ" }),
+      bar(result.title || "ページ"),
       frame
     ]);
   }
@@ -597,30 +634,21 @@
     var code = section.code;
     if (code) {
       var count = (code.lines || []).length;
-      var htmlSample = code.result && code.result.kind === "html";
-      var once = sameSample(code);
-      var sample = [];
-      if (htmlSample) {
-        sample.push(h("h3", { className: "book-h", text: "画面ではこう見える" }));
-        sample.push(resultNode(code, on));
-        sample.push(h("p", { className: "book-hint", text: "上が、下に書いたものを画面に出したときの見た目だ。" }));
-        sample.push(h("h3", { className: "book-h", text: "書いたもの（" + count + "行）" }));
-        sample.push(codeNodes(code, on));
-      } else if (once) {
-        sample.push(h("h3", { className: "book-h", text: "見本" }));
-        sample.push(codeNodes(code, on));
-      } else {
-        sample.push(h("h3", { className: "book-h", text: "見本" }));
-        sample.push(resultNode(code, on));
-        sample.push(h("h3", { className: "book-h", text: "書いたもの（" + count + "行）" }));
-        sample.push(codeNodes(code, on));
-      }
+      var kind = code.result && code.result.kind;
+      var codeLabel = code.label || "コード";
+      var sample = [
+        h("h3", { className: "book-h", text: "見え方" }),
+        resultNode(code, on),
+        h("p", { className: "book-hint", text: kind === "ai" ? "上が、下の文を渡したときの返答の例だ。" : "上が、下のコードを実行したときの結果だ。" }),
+        h("h3", { className: "book-h", text: codeLabel + "（" + count + "行）" }),
+        codeNodes(code, on)
+      ];
       var symbols = (code.symbols || []).filter(function (row) { return codeSymbol(row.mark); });
       if (symbols.length) {
         sample.push(h("h3", { className: "book-h", text: "記号の読み方" }));
         sample.push(symbolTable(symbols));
       }
-      body.push(card(htmlSample ? "コードを読む" : "見本", sample.concat((code.after || []).map(function (text) { return para(text); }))));
+      body.push(card("見え方とコード", sample.concat((code.after || []).map(function (text) { return para(text); }))));
       var tryIt = code.tryIt;
       if (tryIt) {
         var kids = [para(tryIt.question)];
@@ -630,7 +658,7 @@
           kids.push(h("div", { className: "book-answer" }, [
             write(h("p", { className: "book-answer-head" }), "答え：" + tryIt.answer),
             para(tryIt.explain),
-            h("p", { className: "book-hint", text: "上の見本も、変えたあとの形になっている。" }),
+            h("p", { className: "book-hint", text: "上の見え方も、変えたあとの形になっている。" }),
             ui.button(tryIt.back || "もとに戻す", "sub", function () { run().tried = false; app.render(); }, { id: "book-try-back" })
           ]));
         }

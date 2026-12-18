@@ -2,15 +2,16 @@
 (function (root) {
   var MAIN = [
     { id: "d01", name: "入門の門", hp: 22, atk: 7, acc: 0.45, heals: 0, charge: 0, recommend: 1, reward: 30 },
-    { id: "d02", name: "全景", hp: 28, atk: 9, acc: 0.50, heals: 0, charge: 0.10, recommend: 3, reward: 40 },
-    { id: "d03", name: "文書", hp: 32, atk: 10, acc: 0.52, heals: 1, charge: 0.10, recommend: 4, reward: 50 },
-    { id: "d04", name: "黒窓", hp: 36, atk: 11, acc: 0.55, heals: 1, charge: 0.15, recommend: 5, reward: 60 },
-    { id: "d05", name: "往来", hp: 40, atk: 12, acc: 0.58, heals: 1, charge: 0.15, recommend: 5, reward: 70 },
-    { id: "d06", name: "関所", hp: 44, atk: 13, acc: 0.60, heals: 1, charge: 0.20, recommend: 6, reward: 80 },
-    { id: "d07", name: "早業", hp: 48, atk: 14, acc: 0.62, heals: 1, charge: 0.20, recommend: 7, reward: 90 },
-    { id: "d08", name: "契約", hp: 50, atk: 15, acc: 0.64, heals: 2, charge: 0.20, recommend: 7, reward: 100 },
-    { id: "d09", name: "早馬", hp: 54, atk: 16, acc: 0.66, heals: 2, charge: 0.25, recommend: 8, reward: 110 },
-    { id: "d10", name: "基礎の塔", hp: 58, atk: 17, acc: 0.68, heals: 2, charge: 0.25, recommend: 9, reward: 120 },
+    { id: "d02", name: "全景道場", hp: 28, atk: 9, acc: 0.50, heals: 0, charge: 0.10, recommend: 3, reward: 40 },
+    { id: "d03", name: "文書道場", hp: 32, atk: 10, acc: 0.52, heals: 1, charge: 0.10, recommend: 4, reward: 50 },
+    { id: "d07", name: "早業道場", hp: 36, atk: 11, acc: 0.55, heals: 1, charge: 0.15, recommend: 5, reward: 60 },
+    { id: "d04", name: "黒窓道場", hp: 40, atk: 12, acc: 0.58, heals: 1, charge: 0.15, recommend: 5, reward: 70 },
+    { id: "s-git", name: "分かれ道道場", hp: 44, atk: 13, acc: 0.60, heals: 1, charge: 0.20, recommend: 6, reward: 80 },
+    { id: "d05", name: "往来道場", hp: 48, atk: 14, acc: 0.62, heals: 1, charge: 0.20, recommend: 7, reward: 90 },
+    { id: "d08", name: "契約道場", hp: 50, atk: 15, acc: 0.64, heals: 2, charge: 0.20, recommend: 7, reward: 100 },
+    { id: "d06", name: "関所道場", hp: 54, atk: 16, acc: 0.66, heals: 2, charge: 0.25, recommend: 8, reward: 110 },
+    { id: "s-ai", name: "からくり道場", hp: 58, atk: 17, acc: 0.68, heals: 2, charge: 0.25, recommend: 9, reward: 120 },
+    { id: "s-py", name: "蛇道場", hp: 62, atk: 17, acc: 0.69, heals: 2, charge: 0.25, recommend: 9, reward: 130 },
     { id: "d11", name: "総本山", hp: 72, atk: 18, acc: 0.70, heals: 2, charge: 0.30, recommend: 10, reward: 200 }
   ];
 
@@ -207,7 +208,7 @@
   }
 
   function runTable(rng, times) {
-    var levels = [2, 3, 4, 5, 5, 6, 7, 7, 8, 9, 9];
+    var levels = [2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 9, 9];
     var rates = [0.5, 0.6, 0.7, 0.8];
     return MAIN.map(function (foe, index) {
       var row = { name: foe.name, level: levels[index], rates: {}, asked: 0 };
