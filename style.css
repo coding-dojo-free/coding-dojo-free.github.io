@@ -697,6 +697,8 @@ br.phone-only { display: none; }
 @keyframes title-breathe { 50% { transform: scale(1.04); } }
 .title-bar { height: calc(var(--u) * 8); margin-top: calc(var(--u) * 6); border-radius: 99px; background: #E9E1CF; overflow: hidden; }
 .title-bar i { display: block; height: 100%; width: 0; background: var(--cpu); transition: width .2s; }
+.title-bar-wait i { width: 40%; animation: title-wait 1.2s ease-in-out infinite alternate; }
+@keyframes title-wait { from { transform: translateX(0); } to { transform: translateX(150%); } }
 .title-next { position: absolute; left: 50%; top: calc(var(--u) * 668); translate: -50% 0; min-height: calc(var(--u) * 8); z-index: 3; }
 .title-foot { display: contents; }
 .title-corner { position: absolute; bottom: calc(var(--u) * 18); z-index: 3; font: 900 calc(var(--u) * 20) / 1.3 var(--jp); }
@@ -1323,3 +1325,17 @@ br.phone-only { display: none; }
 
 /* 第12弾 D4: 設定の「この版の確かめ」のメモ欄 */
 .check-memo { display: block; width: 100%; min-height: 72px; margin: 4px 0 8px; padding: 8px 10px; font: 700 16px/1.5 var(--jp); resize: vertical; }
+
+/* ホームの上のバー。モードの札が無いので、題の右をあけて、ボタンを右端にそろえる */
+body[data-screen="start"] .hud > :first-child { margin-right: auto; }
+
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  /* 二重の枠線(5px)の内側に、10px の余白を残す */
+  .story-battle .story-ask,
+  .story-battle:has(.choices.stack) .story-ask { padding-left: 15px; padding-right: 15px; }
+}
+
+/* 復習が無い日は、横のボタンだけになる */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  .foot .ui-btn:only-child { flex: 1 1 auto; }
+}

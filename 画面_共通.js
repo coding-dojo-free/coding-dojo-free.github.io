@@ -179,15 +179,26 @@
   function updateSection() {
     if (!window.APP_VERSION || !window.UpdateNotice) return null;
     var result = h("div", { id: "update-check-result" });
+    var offline = h("p", { id: "offline-ready", text: "ネットが無くても遊べる:確かめている" });
+    paintOffline(offline);
     return h("div", {}, [
       h("h3", { text: "アプリの更新" }),
       h("p", { text: "いまの版:" + window.UpdateNotice.format(window.APP_VERSION) }),
+      offline,
       button("新しい版を確かめる", "small", function () {
         result.textContent = "";
         window.UpdateNotice.checkManual(function (answer) { paintUpdateResult(result, answer); });
       }),
       result
     ]);
+  }
+
+  // 準備が終わるまで、設定を開いている間は見直す
+  function paintOffline(node) {
+    window.UpdateNotice.offlineReady().then(function (ready) {
+      node.textContent = "ネットが無くても遊べる:" + (ready ? "準備できた" : "準備中");
+      if (!ready) setTimeout(function () { if (node.isConnected) paintOffline(node); }, 2000);
+    });
   }
 
   function paintUpdateResult(node, answer) {

@@ -149,6 +149,7 @@
 
   function viewTitle() {
     var title = state().title || { ready: false, loaded: 0, total: 1 };
+    var single = title.total <= 1;
     var percent = title.total ? Math.round(title.loaded / title.total * 100) : 0;
     var button = h("button", {
       type: "button", className: "title-start" + (title.ready ? " title-ready" : ""), id: "title-start",
@@ -157,7 +158,7 @@
     }, [
       h("b", { id: "title-label", text: title.ready ? "はじめる" : "じゅんび中…" }),
       h("small", { id: "title-sub", text: title.ready ? "TAP TO START" : "LOADING" }),
-      h("div", { className: "title-bar", id: "title-bar", style: { display: title.ready ? "none" : "block" } }, [
+      h("div", { className: "title-bar" + (single ? " title-bar-wait" : ""), id: "title-bar", style: { display: title.ready ? "none" : "block" } }, [
         h("i", { id: "title-bar-i" })
       ])
     ]);
@@ -186,7 +187,8 @@
       begin();
     });
     var bar = button.querySelector("#title-bar-i");
-    if (bar) bar.style.width = percent + "%";
+    // 1つにまとめた版では割合が出せない。動く帯で、読んでいることだけを見せる
+    if (bar && !single) bar.style.width = percent + "%";
     return section;
   }
 
@@ -209,7 +211,7 @@
     progress: function () {
       var title = state().title;
       var bar = document.getElementById("title-bar-i");
-      if (!title || !bar || !title.total) return;
+      if (!title || !bar || title.total <= 1) return;
       bar.style.width = Math.round(title.loaded / title.total * 100) + "%";
     },
     ready: function () {

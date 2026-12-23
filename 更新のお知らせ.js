@@ -177,7 +177,8 @@
 
   function jumpToWanted() {
     var want = wanted();
-    if (!want || want === window.APP_VERSION || asked === want) return false;
+    // 前に選んだ版より新しい版が開いたときは、古い版へ戻ろうとしない
+    if (!want || want <= window.APP_VERSION || asked === want) return false;
     if (sessionStorage.getItem(ONCE_KEY) === want) return false;
     sessionStorage.setItem(ONCE_KEY, want);
     location.replace(location.pathname + "?v=" + encodeURIComponent(want));
@@ -231,7 +232,21 @@
   window.addEventListener("pageshow", function () { autoCheck(); });
   autoCheck();
 
+  // ネットが無くても遊べるか。更新の受付.js が、全部そろえたあとに置く印を見る
+  function offlineReady() {
+    if (!navigator.serviceWorker || !window.caches) return Promise.resolve(false);
+    var here = new URL("./", location.href);
+    var name = "coding-study:" + here.pathname + ":" + window.APP_VERSION;
+    return Promise.all([caches.has(name), navigator.serviceWorker.getRegistration()]).then(function (found) {
+      if (!found[0] || !found[1] || !found[1].active) return false;
+      return caches.open(name).then(function (cache) {
+        return cache.match(new URL("準備できた", here).href);
+      }).then(function (mark) { return !!mark; });
+    }).catch(function () { return false; });
+  }
+
   window.UpdateNotice = {
+    offlineReady: offlineReady,
     format: format,
     sync: sync,
     checkManual: checkManual,

@@ -6,7 +6,8 @@
 (function () {
   var STORAGE_KEY = "codingStudyApp.free.v1";
   var STORY_BACKUP_KEY = "codingStudyApp.free.v1.story控え";
-  var STORY_KNOWN = ["progress", "todayCount", "todayDate", "settings", "streak", "battleRecord", "opponents", "xp", "simpleProgress", "recentAnswers", "story", "book"];
+  var STORY_KNOWN = ["progress", "todayCount", "todayDate", "settings", "streak", "battleRecord", "opponents", "xp", "simpleProgress", "recentAnswers", "story", "book", "days", "tasks", "drafts", "kaiden", "works", "placement"];
+  var KEEP = { days: 400, drafts: 20, draftText: 4000, works: 5, workText: 30000 };
   var BOX_INTERVAL_DAYS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
   var seenIds = Object.create(null);
   var MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -109,7 +110,13 @@
       simpleProgress: {},
       recentAnswers: [],
       story: defaultStory(),
-      book: { read: [], last: "" }
+      book: { read: [], last: "" },
+      days: {},
+      tasks: {},
+      drafts: {},
+      kaiden: {},
+      works: {},
+      placement: null
     };
   }
 
@@ -157,6 +164,78 @@
     }
     if (typeof data.last === "string" && (data.last === "" || storyIdOk(data.last))) out.last = data.last;
     return out;
+  }
+
+  /* ---- 第13弾で足した項目。形がおかしいものは、その項目(またはその1件)だけを落とす ---- */
+  function plainObject(data) {
+    return !!data && typeof data === "object" && !Array.isArray(data);
+  }
+
+  function taskIdOk(id) {
+    return typeof id === "string" && id !== "__proto__" && /^[a-z0-9-]{1,40}$/.test(id);
+  }
+
+  function countOk(n) { return Number.isInteger(n) && n >= 0 && n <= 1000000; }
+
+  // 形の合う1件だけを、今の順番のまま写す
+  function copyMap(data, idOk, read, max) {
+    var out = {};
+    if (!plainObject(data)) return out;
+    var count = 0;
+    Object.keys(data).forEach(function (id) {
+      if (count >= max || !idOk(id)) return;
+      var value = read(data[id]);
+      if (value == null) return;
+      out[id] = value;
+      count += 1;
+    });
+    return out;
+  }
+
+  function sanitizeDays(data) {
+    var all = copyMap(data, isIsoDate, function (item) {
+      if (!plainObject(item) || !countOk(item.n) || !countOk(item.ok) || !countOk(item.t)) return null;
+      return { n: item.n, ok: item.ok, t: item.t };
+    }, Infinity);
+    return trimDays(all);
+  }
+
+  function trimDays(days) {
+    var out = {};
+    Object.keys(days).sort().slice(-KEEP.days).forEach(function (date) { out[date] = days[date]; });
+    return out;
+  }
+
+  function sanitizeTasks(data) {
+    return copyMap(data, taskIdOk, function (item) {
+      if (!plainObject(item) || (item.state !== "self" && item.state !== "helped")) return null;
+      if (!countOk(item.tries) || !isIsoDate(item.date)) return null;
+      if (item.next !== "" && !isIsoDate(item.next)) return null;
+      return { state: item.state, tries: item.tries, date: item.date, next: item.next };
+    }, 1000);
+  }
+
+  function sanitizeDrafts(data) {
+    return copyMap(data, taskIdOk, function (text) {
+      return typeof text === "string" && text.length <= KEEP.draftText ? text : null;
+    }, KEEP.drafts);
+  }
+
+  function sanitizeKaiden(data) {
+    return copyMap(data, storyIdOk, function (date) { return isIsoDate(date) ? date : null; }, 100);
+  }
+
+  function sanitizeWorks(data) {
+    return copyMap(data, taskIdOk, function (item) {
+      if (!plainObject(item) || typeof item.code !== "string" || item.code.length > KEEP.workText || !isIsoDate(item.date)) return null;
+      return { code: item.code, date: item.date };
+    }, KEEP.works);
+  }
+
+  function sanitizePlacement(data) {
+    if (!plainObject(data) || !isIsoDate(data.date) || !countOk(data.right)) return null;
+    if (data.chapter !== "" && !storyIdOk(data.chapter)) return null;
+    return { date: data.date, chapter: data.chapter, right: data.right };
   }
 
   function sanitizeStory(data) {
@@ -378,7 +457,13 @@
       simpleProgress: simpleProgress,
       recentAnswers: recentAnswers,
       story: sanitizeStory(data.story),
-      book: sanitizeBook(data.book)
+      book: sanitizeBook(data.book),
+      days: sanitizeDays(data.days),
+      tasks: sanitizeTasks(data.tasks),
+      drafts: sanitizeDrafts(data.drafts),
+      kaiden: sanitizeKaiden(data.kaiden),
+      works: sanitizeWorks(data.works),
+      placement: sanitizePlacement(data.placement)
     };
     return carryExtras(data, built);
   }
@@ -458,6 +543,18 @@
     return appState.save.progress[id];
   }
 
+  // 日ごとの記録。n=解いた数、ok=正解、t=実技などの合格数
+  function addToDay(key) {
+    var days = appState.save.days;
+    var day = days[appState.today];
+    if (!day) {
+      day = { n: 0, ok: 0, t: 0 };
+      days[appState.today] = day;
+      if (Object.keys(days).length > KEEP.days) appState.save.days = trimDays(days);
+    }
+    day[key] += 1;
+  }
+
   function recordAnswer(question, correct) {
     refreshToday();
     rollToday();
@@ -483,6 +580,8 @@
     }
     progress.lastDate = appState.today;
     appState.save.todayCount += 1;
+    addToDay("n");
+    if (correct) addToDay("ok");
     var streak = appState.save.streak;
     if (streak.lastDate !== appState.today) {
       streak.count = streak.lastDate === addDays(appState.today, -1) ? streak.count + 1 : 1;
@@ -679,6 +778,16 @@
     questions: [],
     terms: [],
     skipped: [],
+    // 1つにまとめた問題データ(公開用)の、元のファイル1つ分を動かす。book は問題を渡さないファイル
+    part: function (name, book, run) {
+      this.currentFile = name;
+      window.SIMPLE_MODE.currentFile = name;
+      var before = this.addCount;
+      try { run(); } catch (error) { console.error(error); }
+      if (!book && this.addCount === before) {
+        skip(name, "(ファイル)", "書き間違いで読み込めなかった(かっこ・カンマ・引用符を確認)");
+      }
+    },
     add: function (data) {
       this.addCount += 1;
       var file = this.currentFile || "(不明)";
@@ -789,7 +898,7 @@
   function loadScript(src) {
     return new Promise(function (resolve) {
       var script = document.createElement("script");
-      script.src = src;
+      script.src = src + (window.APP_VERSION ? "?v=" + encodeURIComponent(window.APP_VERSION) : "");
       script.onload = function () { resolve(true); };
       script.onerror = function () {
         skip(src, "(ファイル)", "ファイルを読み込めなかった");

@@ -93,7 +93,8 @@
     return list.filter(function (dojo) {
       if (StoryCalc.markOf(story, STORY_DOJOS, dojo, questionsOf) !== "挑める") return false;
       var chapter = chapters.filter(function (item) { return item.id === dojo.book; })[0];
-      if (!chapter) return !dojo.book;
+      // 新しい参考書が無い版(無料版)では、読んだ章を見ずに道場をすすめる
+      if (!chapter) return !dojo.book || !window.REFERENCE_BOOK_NEW;
       return (chapter.sections || []).every(function (section) { return read.indexOf(section.id) >= 0; });
     })[0] || null;
   }
@@ -106,6 +107,7 @@
     var dojo = readyDojo();
     if (dojo && app.views.story) return { text: dojo.name + "に挑む", run: function () { app.views.story.openDojo(dojo.id); } };
     if (book) return { text: book.label + "を読む", run: function () { app.views.book.openSection(book.id); } };
+    if (!window.REFERENCE_BOOK_NEW) return { text: "おまかせで" + state().save.settings.sessionSize + "問", run: app.startQuick };
     return null;
   }
 
@@ -142,7 +144,6 @@
     var next = resume();
     var streak = save.streak;
     var alive = streak.lastDate === state().today || streak.lastDate === app.addDays(state().today, -1);
-    var dueText = due ? [document.createTextNode("復習 "), h("span", {}, [h("span", { className: "num", text: String(due) }), document.createTextNode("件")])] : [document.createTextNode("復習")];
     var story = extraButton("story-open", "ストーリー", storySpot(), "--accent-o", function () { if (app.views.story) app.views.story.open(); });
     var bookBtn = extraButton("book-open", "参考書", bookSpot(), "--accent-m", function () { if (app.views.book) app.views.book.open(); });
     if (!Object.keys(save.progress || {}).length) story.className += " glow";
@@ -157,7 +158,9 @@
       h("div", { className: "modes" }, [story, bookBtn].concat(MODES.map(modeButton))),
       h("div", { className: "foot" }, [
         save.settings.showStreak ? h("div", { className: "badge goal" }, [document.createTextNode("連続 " + (alive ? streak.count : 0) + " 日")]) : null,
-        h("button", { type: "button", className: "badge due", id: "due-button", disabled: !due, onClick: function () { sound.play("go"); app.startTraining(true); } }, dueText),
+        due ? h("button", { type: "button", className: "badge due", id: "due-button", onClick: function () { sound.play("go"); app.startTraining(true); } }, [
+          document.createTextNode("復習 "), h("span", {}, [h("span", { className: "num", text: String(due) }), document.createTextNode("件")])
+        ]) : null,
         next
           ? ui.button(next.text, "sub", next.run, { id: "continue" })
           : ui.button("おまかせで" + save.settings.sessionSize + "問、はじめよう", "sub", app.startQuick, { id: "quick-start" })
